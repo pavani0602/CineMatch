@@ -1,49 +1,87 @@
 import './Discover.css';
 import {useState, useEffect} from 'react';
-import { searchMovies } from '../../Services/movieApi.js';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
+import { searchMovies, getMoviesByGenre } from '../../Services/movieApi.js';
+
 function Discover(props) {
+  const GENRE_IDS = {
+    Action: 28,
+    Drama: 18,
+    Romance: 10749,
+    Thriller: 53,
+    Comedy: 35
+  };
   const {movies, favorites, onAddToFavorites, onRemoveFromFavorites,watchlist, onAddToWatchlist, onRemoveFromWatchlist} = props;
   const [searchParams,setSearchParams]=useSearchParams();
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  // const [totalPages, setTotalPages] = useState(1);
   const [searchResults, setSearchResults] = useState([]);
+  const [genreResults, setGenreResults] = useState([]);
+  const [genreTotalPages, setGenreTotalPages] = useState(1);
   useEffect(() => {
   async function loadSearchResults() {
     if (!searchText.trim()) {
       setSearchResults([]);
-      setTotalPages(1);
       return;
     }
-
     try {
-      const results = await searchMovies(searchText, currentPage);
-      setSearchResults(results.movies);
-      setTotalPages(results.totalPages);
+      const firstPage = await searchMovies(searchText, 1);
+      let allMovies = [...firstPage.movies];
+      const pagesToFetch = Math.min(firstPage.totalPages, 5);
+      for (let page = 2; page <= pagesToFetch; page++) {
+        const results = await searchMovies(searchText, page);
+        allMovies = [...allMovies, ...results.movies];
+      }
+      setSearchResults(allMovies);
     } catch (error) {
       console.error(error);
     }
   }
-
   loadSearchResults();
-}, [searchText, currentPage]);
+}, [searchText]);
   const[selectedGenre,setSelectedGenre]=useState(()=>{
     const genre=searchParams.get('genre');
     if(genre===null) return 'All genres';
     return genre.charAt(0).toUpperCase()+genre.slice(1);
   });
+  useEffect(() => {
+  async function loadGenreResults() {
+    if (searchText.trim() || selectedGenre === 'All genres') {
+      setGenreResults([]);
+      setGenreTotalPages(1);
+      return;
+    }
+    const genreId = GENRE_IDS[selectedGenre];
+    if (!genreId) return;
+    try {
+      const results = await getMoviesByGenre(genreId, currentPage);
+      setGenreResults(results.movies);
+      setGenreTotalPages(results.totalPages);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  loadGenreResults();
+}, [selectedGenre, currentPage, searchText]);
   const[selectedYear,setSelectedYear]=useState('Any year');
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
-  const moviesToFilter = searchText.trim() ? searchResults : movies;
+  // const moviesToFilter = searchText.trim() ? searchResults : movies;
+  const moviesToFilter = searchText.trim()
+    ? searchResults
+    : selectedGenre !== 'All genres'
+      ? genreResults
+      : movies;
   const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
-    const matchesGenre = 
-      selectedGenre === 'All genres' || 
-      movie.genre.toLowerCase() === selectedGenre.toLowerCase();
+    const matchesGenre =
+      selectedGenre === 'All genres' ||
+      (movie.genreIds
+        ? movie.genreIds.includes(GENRE_IDS[selectedGenre])
+        : movie.genre?.toLowerCase() === selectedGenre.toLowerCase());
     let matchesYear = false;
     if(selectedYear === 'Any year') {
       matchesYear = true;
@@ -69,12 +107,22 @@ function Discover(props) {
     }
     return matchesSearch && matchesGenre && matchesYear && matchesRating;
   });
-  const sortedMovies=[...filteredMovies];
+  const moviesPerPage = 16;
+  const sortedMovies = [...filteredMovies];
   if (sortBy === 'rating') {
     sortedMovies.sort((a, b) => b.rating - a.rating);
   } else if (sortBy === 'newest') {
     sortedMovies.sort((a, b) => b.year - a.year);
   }
+  const startIndex = (currentPage - 1) * moviesPerPage;
+  const paginatedMovies = searchText.trim()
+    ? sortedMovies.slice(startIndex, startIndex + moviesPerPage)
+    : sortedMovies;
+  const activeTotalPages = searchText.trim()
+    ? Math.max(1, Math.ceil(filteredMovies.length / moviesPerPage))
+    : selectedGenre !== 'All genres'
+      ? genreTotalPages
+      : 1;
   const handleClearFilters=()=>{
     setSearchText('');
     setSelectedGenre('All genres');
@@ -119,6 +167,7 @@ function Discover(props) {
               onChange={(event)=>{
                 const genre=event.target.value;
                 setSelectedGenre(genre);
+                setCurrentPage(1);
                 if(genre==='All genres'){
                   searchParams.delete('genre');
                 }
@@ -141,7 +190,10 @@ function Discover(props) {
             <select 
               name="release-time"
               value={selectedYear}
-              onChange={(event)=>setSelectedYear(event.target.value)}
+              onChange={(event) => {
+                setSelectedYear(event.target.value);
+                setCurrentPage(1);
+              }}
             >
               <option>Any year</option>
               <option>2020s</option>
@@ -154,7 +206,10 @@ function Discover(props) {
             <select 
               name="rating"
               value={selectedRating}
-              onChange={(event)=>setSelectedRating(event.target.value)}>
+              onChange={(event) => {
+                setSelectedRating(event.target.value);
+                setCurrentPage(1);
+              }}>
               <option>Any rating</option>
               <option>8+</option>
               <option>6.5+</option>
@@ -195,7 +250,7 @@ function Discover(props) {
       <section>
         <div className="discover-movies">
           <MovieGrid 
-            movies={sortedMovies}
+            movies={paginatedMovies}
             onAddToFavorites={onAddToFavorites}
             onRemoveFromFavorites={onRemoveFromFavorites}
             favorites={favorites}
@@ -203,7 +258,7 @@ function Discover(props) {
             onAddToWatchlist={onAddToWatchlist}
             onRemoveFromWatchlist={onRemoveFromWatchlist}
           />
-          {searchText.trim() && (
+          {(searchText.trim() || selectedGenre !== 'All genres') && (
             <div className="pagination">
               <button
                 onClick={() => setCurrentPage(currentPage - 1)}
@@ -212,11 +267,11 @@ function Discover(props) {
                 Previous
               </button>
 
-              <span>Page {currentPage} of {totalPages}</span>
+              <span>Page {currentPage} of {activeTotalPages}</span>
 
               <button
                 onClick={() => setCurrentPage(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                disabled={currentPage >= activeTotalPages}
               >
                 Next
               </button>

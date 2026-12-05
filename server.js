@@ -36,6 +36,28 @@ app.get("/api/trending", async (req, res) => {
   }
 });
 
+app.get("/api/genre/:id", async (req, res) => {
+    const genreId = req.params.id;
+    const page = req.query.page || 1;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/discover/movie?with_genres=${genreId}&page=${page}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to fetch genre movies" });
+    }
+});
+
 app.get("/api/search", async (req, res) => {
     const query = req.query.query;
     const page = req.query.page || 1;
@@ -75,7 +97,7 @@ app.get("/api/movie/:id",async (req, res) => {
         res.status(500).json({ message: "Failed to fetch movie details" });
     }
 });
-    
+
 const PORT = 5000;
 
 app.listen(PORT, () => {

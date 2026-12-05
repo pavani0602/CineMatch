@@ -37,7 +37,7 @@ function Home(props) {
                 setTeluguMovies(telugu.movies);
                 setHindiMovies(hindi.movies);
                 setEnglishMovies(english.movies);
-                setTvShows(tv);
+                setTvShows(tv.movies);
             } catch (error) {
                 console.error("Failed to fetch language movies:", error);
             }

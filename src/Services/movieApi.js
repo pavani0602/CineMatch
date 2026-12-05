@@ -44,14 +44,15 @@ export async function getTrendingMovies() {
 }));
 }
 
-export async function getPopularTVShows() {
-    const response = await fetch(`${API_BASE_URL}/tv/popular`);
+export async function getPopularTVShows(page=1) {
+    const response = await fetch(`${API_BASE_URL}/tv/popular?page=${page}`);
 
     if (!response.ok) {
         throw new Error("Failed to fetch popular TV shows");
     }   
     const data = await response.json();
-    return data.results.map((show) => ({
+    return {
+    movies: data.results.map((show) => ({
     id: show.id,
     title: show.name,
     description: show.overview,
@@ -63,12 +64,16 @@ export async function getPopularTVShows() {
     backdrop: show.backdrop_path
         ? `${BACKDROP_BASE_URL}${show.backdrop_path}`
         : null,
-    genre: GENRE_MAP[show.genre_ids?.[0]] || "Unknown",
-    trailerUrl: ""
-}));
+        genreIds: show.genre_ids || [],
+        mediaType: "tv",
+        trailerUrl: ""
+})),
+totalPages: data.total_pages
+};
 }
-export async function getAnimeMovies() {
-    const response = await fetch(`${API_BASE_URL}/anime/movies`);
+
+export async function getAnimeMovies(page = 1) {
+    const response = await fetch(`${API_BASE_URL}/anime/movies?page=${page}`);
 
     if (!response.ok) {
         throw new Error("Failed to fetch anime movies");
@@ -76,25 +81,28 @@ export async function getAnimeMovies() {
 
     const data = await response.json();
 
-    return data.results.map((movie) => ({
-        id: movie.id,
-        title: movie.title,
-        description: movie.overview,
-        year: movie.release_date?.slice(0, 4),
-        rating: movie.vote_average,
-        poster: movie.poster_path
-            ? `${IMAGE_BASE_URL}${movie.poster_path}`
-            : null,
-        backdrop: movie.backdrop_path
-            ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
-            : null,
-        genre: "Anime",
-        trailerUrl: "",
-        mediaType: "movie"
-    }));
+    return {
+        movies: data.results.map((movie) => ({
+            id: movie.id,
+            title: movie.title,
+            description: movie.overview,
+            year: movie.release_date?.slice(0, 4),
+            rating: movie.vote_average,
+            poster: movie.poster_path
+                ? `${IMAGE_BASE_URL}${movie.poster_path}`
+                : null,
+            backdrop: movie.backdrop_path
+                ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
+                : null,
+            genreIds: movie.genre_ids || [],
+            trailerUrl: "",
+            mediaType: "movie"
+        })),
+        totalPages: data.total_pages
+    };
 }
-export async function getAnimeTVShows() {
-    const response = await fetch(`${API_BASE_URL}/anime/tv`);
+export async function getAnimeTVShows(page = 1) {
+    const response = await fetch(`${API_BASE_URL}/anime/tv?page=${page}`);
 
     if (!response.ok) {
         throw new Error("Failed to fetch anime TV shows");
@@ -102,22 +110,25 @@ export async function getAnimeTVShows() {
 
     const data = await response.json();
 
-    return data.results.map((show) => ({
-        id: show.id,
-        title: show.name,
-        description: show.overview,
-        year: show.first_air_date?.slice(0, 4),
-        rating: show.vote_average,
-        poster: show.poster_path
-            ? `${IMAGE_BASE_URL}${show.poster_path}`
-            : null,
-        backdrop: show.backdrop_path
-            ? `${BACKDROP_BASE_URL}${show.backdrop_path}`
-            : null,
-        genre: "Anime",
-        trailerUrl: "",
-        mediaType: "tv"
-    }));
+    return {
+        movies: data.results.map((show) => ({
+            id: show.id,
+            title: show.name,
+            description: show.overview,
+            year: show.first_air_date?.slice(0, 4),
+            rating: show.vote_average,
+            poster: show.poster_path
+                ? `${IMAGE_BASE_URL}${show.poster_path}`
+                : null,
+            backdrop: show.backdrop_path
+                ? `${BACKDROP_BASE_URL}${show.backdrop_path}`
+                : null,
+            genreIds: show.genre_ids || [],
+            trailerUrl: "",
+            mediaType: "tv"
+        })),
+        totalPages: data.total_pages
+    };
 }
 export async function getMoviesByLanguage(languageCode, page = 1) {
   const response = await fetch(

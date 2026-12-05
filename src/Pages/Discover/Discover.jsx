@@ -12,7 +12,16 @@ function Discover(props) {
     Thriller: 53,
     Comedy: 35
   };
+  const TV_GENRE_IDS = {
+  Action: 10759,
+  Drama: 18,
+  Romance: 10749,
+  Thriller: 9648,
+  Comedy: 35,
+  Animation: 16
+};
   const [animeResults, setAnimeResults] = useState([]);
+  const [animeTotalPages, setAnimeTotalPages] = useState(1);
   const {movies, favorites, onAddToFavorites, onRemoveFromFavorites,watchlist, onAddToWatchlist, onRemoveFromWatchlist} = props;
   const [searchParams,setSearchParams]=useSearchParams();
   const languageFromUrl = searchParams.get('language');
@@ -20,47 +29,94 @@ function Discover(props) {
   const [languageTotalPages, setLanguageTotalPages] = useState(1);
   const selectedType = searchParams.get('type') || 'movie';
   const [tvResults, setTvResults] = useState([]);
-  useEffect(() => {
-  async function loadTVResults() {
-    if (selectedType !== 'tv') {
-      setTvResults([]);
-      return;
-    }
-
-    try {
-      const results = await getPopularTVShows();
-      setTvResults(results);
-    } catch (error) {
-      console.error("Failed to fetch TV shows:", error);
-    }
-  }
-
-  loadTVResults();
-}, [selectedType]);
-useEffect(() => {
-  async function loadAnimeResults() {
-    if (selectedType !== 'anime') {
-      setAnimeResults([]);
-      return;
-    }
-
-    try {
-      const [animeMovies, animeTVShows] = await Promise.all([
-        getAnimeMovies(),
-        getAnimeTVShows()
-      ]);
-
-      setAnimeResults([...animeMovies, ...animeTVShows]);
-    } catch (error) {
-      console.error("Failed to fetch anime:", error);
-    }
-  }
-
-  loadAnimeResults();
-}, [selectedType]);
+  const [tvTotalPages, setTvTotalPages] = useState(1);
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  useEffect(() => {
+    setCurrentPage(1);
+}, [selectedType]);
+  useEffect(() => {
+    async function loadTVResults() {
+        if (selectedType !== 'tv') {
+            setTvResults([]);
+            setTvTotalPages(1);
+            return;
+        }
+
+        try {
+            const firstPage = await getPopularTVShows(1);
+            let allShows = [...firstPage.movies];
+
+            const pagesToFetch = Math.min(firstPage.totalPages, 5);
+
+            for (let page = 2; page <= pagesToFetch; page++) {
+                const results = await getPopularTVShows(page);
+                allShows = [...allShows, ...results.movies];
+            }
+
+            setTvResults(allShows);
+            setTvTotalPages(Math.max(1, Math.ceil(allShows.length / 16)));
+
+        } catch (error) {
+            console.error("Failed to fetch TV shows:", error);
+        }
+    }
+
+    loadTVResults();
+}, [selectedType]);
+
+
+useEffect(() => {
+    async function loadAnimeResults() {
+        if (selectedType !== 'anime') {
+            setAnimeResults([]);
+            setAnimeTotalPages(1);
+            return;
+        }
+
+        try {
+            const [firstMoviesPage, firstTVPage] = await Promise.all([
+                getAnimeMovies(1),
+                getAnimeTVShows(1)
+            ]);
+
+            let allAnime = [
+                ...firstMoviesPage.movies,
+                ...firstTVPage.movies
+            ];
+
+            const moviePages = Math.min(firstMoviesPage.totalPages, 5);
+            const tvPages = Math.min(firstTVPage.totalPages, 5);
+
+            for (let page = 2; page <= Math.max(moviePages, tvPages); page++) {
+                const requests = [];
+
+                if (page <= moviePages) {
+                    requests.push(getAnimeMovies(page));
+                }
+
+                if (page <= tvPages) {
+                    requests.push(getAnimeTVShows(page));
+                }
+
+                const results = await Promise.all(requests);
+
+                results.forEach((result) => {
+                    allAnime = [...allAnime, ...result.movies];
+                });
+            }
+
+            setAnimeResults(allAnime);
+            setAnimeTotalPages(Math.max(1, Math.ceil(allAnime.length / 16)));
+
+        } catch (error) {
+            console.error("Failed to fetch anime:", error);
+        }
+    }
+
+    loadAnimeResults();
+}, [selectedType]);
   // const [totalPages, setTotalPages] = useState(1);
   const [searchResults, setSearchResults] = useState([]);
   const [genreResults, setGenreResults] = useState([]);
@@ -147,10 +203,15 @@ useEffect(() => {
           : movies;
   const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
+    const genreMap =
+      selectedType === 'tv' || movie.mediaType === 'tv'
+        ? TV_GENRE_IDS
+        : GENRE_IDS;
+
     const matchesGenre =
       selectedGenre === 'All genres' ||
       (movie.genreIds
-        ? movie.genreIds.includes(GENRE_IDS[selectedGenre])
+        ? movie.genreIds.includes(genreMap[selectedGenre])
         : movie.genre?.toLowerCase() === selectedGenre.toLowerCase());
     let matchesYear = false;
     if(selectedYear === 'Any year') {
@@ -185,16 +246,22 @@ useEffect(() => {
     sortedMovies.sort((a, b) => b.year - a.year);
   }
   const startIndex = (currentPage - 1) * moviesPerPage;
-  const paginatedMovies = searchText.trim()
+  const shouldPaginateLocally =
+    searchText.trim() ||
+    selectedType === 'tv' ||
+    selectedType === 'anime';
+
+const paginatedMovies = shouldPaginateLocally
     ? sortedMovies.slice(startIndex, startIndex + moviesPerPage)
     : sortedMovies;
-  const activeTotalPages = searchText.trim()
-    ? Math.max(1, Math.ceil(filteredMovies.length / moviesPerPage))
-    : languageFromUrl
-      ? languageTotalPages
-      : selectedGenre !== 'All genres'
-        ? genreTotalPages
-        : 1;
+  const activeTotalPages =
+    (searchText.trim() || selectedType === 'tv' || selectedType === 'anime')
+        ? Math.max(1, Math.ceil(filteredMovies.length / moviesPerPage))
+        : languageFromUrl
+            ? languageTotalPages
+            : selectedGenre !== 'All genres'
+                ? genreTotalPages
+                : 1;
   const handleClearFilters=()=>{
     setSearchText('');
     setSelectedGenre('All genres');
@@ -210,6 +277,7 @@ useEffect(() => {
     setSearchParams(newParams); //updates url.
     
   }
+  
   return (
     <main className="discover-page">
       <section className="discover-intro">
@@ -333,7 +401,13 @@ useEffect(() => {
             onAddToWatchlist={onAddToWatchlist}
             onRemoveFromWatchlist={onRemoveFromWatchlist}
           />
-          {(searchText.trim() || languageFromUrl || selectedGenre !== 'All genres') && (
+          {(
+              searchText.trim() ||
+              languageFromUrl ||
+              selectedGenre !== 'All genres' ||
+              selectedType === 'tv' ||
+              selectedType === 'anime'
+          ) && (
             <div className="pagination">
               <button
                 onClick={() => setCurrentPage(currentPage - 1)}

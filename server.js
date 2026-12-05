@@ -39,7 +39,7 @@ app.get("/api/trending", async (req, res) => {
 app.get("/api/tv/popular", async (req, res) => {
   try {
     const response = await fetch(
-      "https://api.themoviedb.org/3/tv/popular",
+      `https://api.themoviedb.org/3/tv/popular?page=${req.query.page || 1}`,
       {
         headers: {
           Authorization: `Bearer ${TMDB_TOKEN}`,

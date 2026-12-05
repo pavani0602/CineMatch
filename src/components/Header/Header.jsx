@@ -15,7 +15,17 @@ function Header(props) {
       
       <div className="middle">
         {links.map((link) => (
-          <NavLink key={link} to={link==='Home' ? '/' : `/${link.toLowerCase()}`}>
+          <NavLink
+            key={link}
+            to={
+              link === 'Home' ? '/' :
+              link === 'Movies' ? '/discover' :
+              link === 'TV Shows' ? '/discover?type=tv' :
+              link === 'Anime' ? '/discover?type=anime' :
+              link === 'Dramas' ? '/discover?type=drama' :
+              `/${link.toLowerCase()}`
+            }
+          >
             {link}
           </NavLink>
         ))}

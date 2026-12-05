@@ -31,7 +31,8 @@ function App() {
 
   loadMovies();
 }, []);
-  const links= ["Home", "Discover", "Watchlist", "Favorites", "Watched"];
+  const linksHome= ["Home", "Discover", "Watchlist", "Favorites", "Watched"];
+  const linksDiscover= ["Home", "TV Shows", "Anime", "Dramas" ];
   const [watchlist, setWatchlist] = useState(() => {
     try {
       //saving watchlist movies in localstorage
@@ -188,7 +189,7 @@ function App() {
             <>
             <Header 
               title="CineMatch" 
-              links={links}
+              links={linksHome}
               isLoggedIn={false}
               userProfileImg="https://example.com/user-profile.jpg"
               variant="Home"
@@ -226,7 +227,7 @@ function App() {
             <>  
               <Header
                 title="CineMatch" 
-                links={links}
+                links={linksHome}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="Home"
@@ -266,7 +267,7 @@ function App() {
             <>
             <Header 
               title="CineMatch" 
-              links={links}
+              links={linksHome}
               isLoggedIn={false}
               userProfileImg="https://example.com/user-profile.jpg"
               variant="Home"
@@ -306,7 +307,7 @@ function App() {
             <>
               <Header
                 title="CineMatch"
-                links={links}
+                links={linksHome}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="Home"
@@ -346,7 +347,7 @@ function App() {
             <>
               <Header 
                 title="CineMatch" 
-                links={links}
+                links={linksDiscover}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="discover"

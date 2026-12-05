@@ -34,3 +34,29 @@
   font-size: 18px;
   line-height: 1;
 }
+
+.favorite-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  padding: 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.favorite-icon-button .heart-icon {
+  font-size: 20px;
+}
+
+.favorite-icon-button:hover {
+  color: var(--color-accent);
+  transform: scale(1.1);
+}
+
+.favorite-icon-button.is-favorite {
+  color: var(--color-accent);
+}

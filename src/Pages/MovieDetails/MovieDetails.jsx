@@ -91,6 +91,7 @@ function MovieDetails({
               onAddToFavorites={onAddToFavorites}
               onRemoveFromFavorites={onRemoveFromFavorites}
               isFavorite={isFavorite}
+              variant="icon"
             />
             <WatchlistButton
               movie={movie}
@@ -98,9 +99,6 @@ function MovieDetails({
               onRemoveFromWatchlist={onRemoveFromWatchlist}
               isInWatchlist={watchlist.some((item) => item.id === movie.id)}
             />
-            <button className="btn-secondary">
-              ＋ Add to Watchlist
-            </button>
           </div>
         </div>
       </main>

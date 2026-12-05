@@ -7,6 +7,7 @@ function MovieRow(props) {
         title,
         movies,
         languageCode,
+        type,
         favorites,
         watchlist,
         onAddToFavorites,
@@ -23,8 +24,12 @@ function MovieRow(props) {
 
                 <button
                     className="explore-more-link"
-                    onClick={() => navigate(`/discover?language=${languageCode}`)}
-                >
+                    onClick={() => navigate(
+                        type
+                            ? `/discover?type=${type}`
+                            : `/discover?language=${languageCode}`
+                    )}
+                    >
                     Explore More →
                 </button>
             </div>

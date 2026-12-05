@@ -1,7 +1,7 @@
 import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
 import  {useNavigate} from 'react-router-dom';
 import {useState,useEffect} from 'react';
-import { getMoviesByLanguage } from '../../Services/movieApi.js';
+import { getMoviesByLanguage,getPopularTVShows } from '../../Services/movieApi.js';
 import MovieRow from '../../components/MovieRow/MovieRow.jsx';
 import './Home.css';
 
@@ -11,6 +11,7 @@ function Home(props) {
     const [teluguMovies, setTeluguMovies] = useState([]);
     const [hindiMovies, setHindiMovies] = useState([]);
     const [englishMovies, setEnglishMovies] = useState([]);
+    const [tvShows, setTvShows] = useState([]);
     const heroMovies = movies.slice(0, 5);
     const [activeSlide, setActiveSlide] = useState(0);
     const currentMovie = heroMovies[activeSlide];
@@ -31,10 +32,12 @@ function Home(props) {
                 const telugu = await getMoviesByLanguage('te');
                 const hindi = await getMoviesByLanguage('hi');
                 const english = await getMoviesByLanguage('en');
+                const tv = await getPopularTVShows();
 
                 setTeluguMovies(telugu.movies);
                 setHindiMovies(hindi.movies);
                 setEnglishMovies(english.movies);
+                setTvShows(tv);
             } catch (error) {
                 console.error("Failed to fetch language movies:", error);
             }
@@ -127,6 +130,18 @@ function Home(props) {
             title="Popular in English"
             languageCode="en"
             movies={englishMovies}
+            favorites={favorites}
+            watchlist={watchlist}
+            onAddToFavorites={onAddToFavorites}
+            onRemoveFromFavorites={onRemoveFromFavorites}
+            onAddToWatchlist={onAddToWatchlist}
+            onRemoveFromWatchlist={onRemoveFromWatchlist}
+        />
+        <MovieRow
+            title="Popular TV Shows"
+            // languageCode="tv"
+            type="tv"
+            movies={tvShows}
             favorites={favorites}
             watchlist={watchlist}
             onAddToFavorites={onAddToFavorites}

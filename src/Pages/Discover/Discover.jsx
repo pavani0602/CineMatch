@@ -2,7 +2,7 @@ import './Discover.css';
 import {useState, useEffect} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
-import { searchMovies, getMoviesByGenre, getMoviesByLanguage } from '../../Services/movieApi.js';
+import { searchMovies, getMoviesByGenre, getMoviesByLanguage, getPopularTVShows } from '../../Services/movieApi.js';
 
 function Discover(props) {
   const GENRE_IDS = {
@@ -17,6 +17,25 @@ function Discover(props) {
   const languageFromUrl = searchParams.get('language');
   const [languageResults, setLanguageResults] = useState([]);
   const [languageTotalPages, setLanguageTotalPages] = useState(1);
+  const selectedType = searchParams.get('type') || 'movie';
+  const [tvResults, setTvResults] = useState([]);
+  useEffect(() => {
+  async function loadTVResults() {
+    if (selectedType !== 'tv') {
+      setTvResults([]);
+      return;
+    }
+
+    try {
+      const results = await getPopularTVShows();
+      setTvResults(results);
+    } catch (error) {
+      console.error("Failed to fetch TV shows:", error);
+    }
+  }
+
+  loadTVResults();
+}, [selectedType]);
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -91,14 +110,15 @@ useEffect(() => {
   const[selectedYear,setSelectedYear]=useState('Any year');
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
-  // const moviesToFilter = searchText.trim() ? searchResults : movies;
   const moviesToFilter = searchText.trim()
     ? searchResults
-    : languageFromUrl
-      ? languageResults
-      : selectedGenre !== 'All genres'
-        ? genreResults
-        : movies;
+    : selectedType === 'tv'
+      ? tvResults
+      : languageFromUrl
+        ? languageResults
+        : selectedGenre !== 'All genres'
+          ? genreResults
+          : movies;
   const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
     const matchesGenre =
@@ -160,6 +180,7 @@ useEffect(() => {
     const newParams = new URLSearchParams(searchParams); //creates copy of current query parameters
     newParams.delete('genre'); //deletes genre parameter
     newParams.delete('language'); //deletes language parameter
+    newParams.delete('type'); //deletes type parameter
     setSearchParams(newParams); //updates url.
     
   }

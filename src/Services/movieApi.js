@@ -44,6 +44,30 @@ export async function getTrendingMovies() {
 }));
 }
 
+export async function getPopularTVShows() {
+    const response = await fetch(`${API_BASE_URL}/tv/popular`);
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch popular TV shows");
+    }   
+    const data = await response.json();
+    return data.results.map((show) => ({
+    id: show.id,
+    title: show.name,
+    description: show.overview,
+    year: show.first_air_date?.slice(0, 4),
+    rating: show.vote_average,
+    poster: show.poster_path
+        ? `${IMAGE_BASE_URL}${show.poster_path}`
+        : null,
+    backdrop: show.backdrop_path
+        ? `${BACKDROP_BASE_URL}${show.backdrop_path}`
+        : null,
+    genre: GENRE_MAP[show.genre_ids?.[0]] || "Unknown",
+    trailerUrl: ""
+}));
+}
+
 export async function getMoviesByLanguage(languageCode, page = 1) {
   const response = await fetch(
     `${API_BASE_URL}/language/${languageCode}?page=${page}`

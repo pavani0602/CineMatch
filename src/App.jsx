@@ -31,8 +31,7 @@ function App() {
 
   loadMovies();
 }, []);
-  const linksHome = ["Home", "Discover", "Watchlist", "Favorites"];
-  const linksDiscover = ["Home","Movies", "TV Shows", "Anime"];
+  const links= ["Home", "Discover", "Watchlist", "Favorites", "Watched"];
   const [watchlist, setWatchlist] = useState(() => {
     try {
       //saving watchlist movies in localstorage
@@ -174,6 +173,7 @@ function App() {
     <>
       
       <Routes>
+
         <Route 
           path="/my-space" 
           element={<MySpace 
@@ -188,7 +188,7 @@ function App() {
             <>
             <Header 
               title="CineMatch" 
-              links={linksHome}
+              links={links}
               isLoggedIn={false}
               userProfileImg="https://example.com/user-profile.jpg"
               variant="Home"
@@ -226,7 +226,7 @@ function App() {
             <>  
               <Header
                 title="CineMatch" 
-                links={linksHome}
+                links={links}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="Home"
@@ -266,7 +266,7 @@ function App() {
             <>
             <Header 
               title="CineMatch" 
-              links={linksHome}
+              links={links}
               isLoggedIn={false}
               userProfileImg="https://example.com/user-profile.jpg"
               variant="Home"
@@ -306,7 +306,7 @@ function App() {
             <>
               <Header
                 title="CineMatch"
-                links={linksHome}
+                links={links}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="Home"
@@ -346,7 +346,7 @@ function App() {
             <>
               <Header 
                 title="CineMatch" 
-                links={linksDiscover}
+                links={links}
                 isLoggedIn={false}
                 userProfileImg="https://example.com/user-profile.jpg"
                 variant="discover"

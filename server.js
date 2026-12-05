@@ -36,6 +36,26 @@ app.get("/api/trending", async (req, res) => {
   }
 });
 
+app.get("/api/tv/popular", async (req, res) => {
+  try {
+    const response = await fetch(
+      "https://api.themoviedb.org/3/tv/popular",
+      {
+        headers: {
+          Authorization: `Bearer ${TMDB_TOKEN}`,
+          accept: "application/json"
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch popular TV shows" });
+  }
+});
+
 app.get("/api/genre/:id", async (req, res) => {
     const genreId = req.params.id;
     const page = req.query.page || 1;

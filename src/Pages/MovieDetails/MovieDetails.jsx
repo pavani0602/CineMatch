@@ -3,6 +3,7 @@ import {useState,useEffect} from 'react';
 import {getMovieDetails} from '../../Services/movieApi.js';
 import FavoriteButton from '../../components/FavriteButton/FavoriteButton.jsx';
 import WatchlistButton from '../../components/WatchlistButton/WatchlistButton.jsx';
+import WatchedButton from '../../components/WatchedButton/WatchedButton.jsx';
 import './MovieDetails.css';
 
 function MovieDetails({
@@ -11,7 +12,10 @@ function MovieDetails({
   favorites,
   watchlist,
   onAddToWatchlist,
-  onRemoveFromWatchlist
+  onRemoveFromWatchlist,
+  watched,
+  onAddToWatched,
+  onRemoveFromWatched
 }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -47,6 +51,10 @@ function MovieDetails({
 
   const isFavorite = favorites.some(
     (favorite) => favorite.id === movie.id
+  );
+
+  const isWatched = watched.some(
+    (item) => item.id === movie.id
   );
 
   return (
@@ -98,6 +106,14 @@ function MovieDetails({
               onAddToWatchlist={onAddToWatchlist}
               onRemoveFromWatchlist={onRemoveFromWatchlist}
               isInWatchlist={watchlist.some((item) => item.id === movie.id)}
+            />
+            <WatchedButton
+              isWatched={isWatched}
+              onToggleWatched={() =>
+                isWatched
+                  ? onRemoveFromWatched(movie.id)
+                  : onAddToWatched(movie)
+              }
             />
           </div>
         </div>

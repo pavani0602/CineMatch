@@ -2,7 +2,7 @@ import './MySpace.css';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
-function MySpace({ favorites = [], watchlist = [] }) {
+function MySpace({ favorites = [], watchlist = [], watched = [] }) {
   const navigate = useNavigate();
   const [userName, setUserName] = useState(() => {
     return localStorage.getItem('cinematch-username') || 'user_0618';
@@ -97,7 +97,7 @@ function MySpace({ favorites = [], watchlist = [] }) {
             <span>👁</span>
             <h3>Watched</h3>
             <p>Movies you've seen</p>
-            <p>0 movies</p>
+            <p>{watched.length} movies</p>
           </div>
         </div>
       </div>

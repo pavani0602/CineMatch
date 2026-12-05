@@ -94,8 +94,12 @@ app.get("/api/movie/:id",async (req, res) => {
         const data = await response.json();
         res.json(data);
     } catch (error) {
-        res.status(500).json({ message: "Failed to fetch movie details" });
-    }
+    console.error("Movie details API error:", error);
+
+    res.status(500).json({
+        message: "Failed to fetch movie details"
+    });
+}
 });
 
 const PORT = 5000;

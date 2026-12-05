@@ -2,7 +2,7 @@ import './Discover.css';
 import {useState, useEffect} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
-import { searchMovies, getMoviesByGenre, getMoviesByLanguage, getPopularTVShows } from '../../Services/movieApi.js';
+import { searchMovies, getMoviesByGenre, getMoviesByLanguage, getPopularTVShows , getAnimeMovies, getAnimeTVShows } from '../../Services/movieApi.js';
 
 function Discover(props) {
   const GENRE_IDS = {
@@ -12,6 +12,7 @@ function Discover(props) {
     Thriller: 53,
     Comedy: 35
   };
+  const [animeResults, setAnimeResults] = useState([]);
   const {movies, favorites, onAddToFavorites, onRemoveFromFavorites,watchlist, onAddToWatchlist, onRemoveFromWatchlist} = props;
   const [searchParams,setSearchParams]=useSearchParams();
   const languageFromUrl = searchParams.get('language');
@@ -35,6 +36,27 @@ function Discover(props) {
   }
 
   loadTVResults();
+}, [selectedType]);
+useEffect(() => {
+  async function loadAnimeResults() {
+    if (selectedType !== 'anime') {
+      setAnimeResults([]);
+      return;
+    }
+
+    try {
+      const [animeMovies, animeTVShows] = await Promise.all([
+        getAnimeMovies(),
+        getAnimeTVShows()
+      ]);
+
+      setAnimeResults([...animeMovies, ...animeTVShows]);
+    } catch (error) {
+      console.error("Failed to fetch anime:", error);
+    }
+  }
+
+  loadAnimeResults();
 }, [selectedType]);
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
@@ -111,9 +133,13 @@ useEffect(() => {
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
   const moviesToFilter = searchText.trim()
-    ? searchResults
-    : selectedType === 'tv'
-      ? tvResults
+  ? selectedType === 'anime'
+    ? animeResults
+    : searchResults
+  : selectedType === 'tv'
+    ? tvResults
+    : selectedType === 'anime'
+      ? animeResults
       : languageFromUrl
         ? languageResults
         : selectedGenre !== 'All genres'

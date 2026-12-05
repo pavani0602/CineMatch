@@ -56,6 +56,51 @@ app.get("/api/tv/popular", async (req, res) => {
   }
 });
 
+app.get("/api/anime/movies", async (req, res) => {
+  try {
+    const page = req.query.page || 1;
+
+    const response = await fetch(
+      `https://api.themoviedb.org/3/discover/movie?with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${page}`,
+      {
+        headers: {
+          Authorization: `Bearer ${TMDB_TOKEN}`,
+          accept: "application/json"
+        }
+      }
+    );
+
+    const data = await response.json();
+    res.json(data);
+
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch anime movies" });
+  }
+});
+
+app.get("/api/anime/tv", async (req, res) => {
+  try {
+    const page = req.query.page || 1;
+
+    const response = await fetch(
+      `https://api.themoviedb.org/3/discover/tv?with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${page}`,
+      {
+        headers: {
+          Authorization: `Bearer ${TMDB_TOKEN}`,
+          accept: "application/json"
+        }
+      }
+    );
+
+    const data = await response.json();
+    res.json(data);
+
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch anime TV shows" });
+  }
+});
+
+
 app.get("/api/genre/:id", async (req, res) => {
     const genreId = req.params.id;
     const page = req.query.page || 1;

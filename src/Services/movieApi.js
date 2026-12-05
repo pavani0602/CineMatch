@@ -67,7 +67,58 @@ export async function getPopularTVShows() {
     trailerUrl: ""
 }));
 }
+export async function getAnimeMovies() {
+    const response = await fetch(`${API_BASE_URL}/anime/movies`);
 
+    if (!response.ok) {
+        throw new Error("Failed to fetch anime movies");
+    }
+
+    const data = await response.json();
+
+    return data.results.map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        description: movie.overview,
+        year: movie.release_date?.slice(0, 4),
+        rating: movie.vote_average,
+        poster: movie.poster_path
+            ? `${IMAGE_BASE_URL}${movie.poster_path}`
+            : null,
+        backdrop: movie.backdrop_path
+            ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
+            : null,
+        genre: "Anime",
+        trailerUrl: "",
+        mediaType: "movie"
+    }));
+}
+export async function getAnimeTVShows() {
+    const response = await fetch(`${API_BASE_URL}/anime/tv`);
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch anime TV shows");
+    }
+
+    const data = await response.json();
+
+    return data.results.map((show) => ({
+        id: show.id,
+        title: show.name,
+        description: show.overview,
+        year: show.first_air_date?.slice(0, 4),
+        rating: show.vote_average,
+        poster: show.poster_path
+            ? `${IMAGE_BASE_URL}${show.poster_path}`
+            : null,
+        backdrop: show.backdrop_path
+            ? `${BACKDROP_BASE_URL}${show.backdrop_path}`
+            : null,
+        genre: "Anime",
+        trailerUrl: "",
+        mediaType: "tv"
+    }));
+}
 export async function getMoviesByLanguage(languageCode, page = 1) {
   const response = await fetch(
     `${API_BASE_URL}/language/${languageCode}?page=${page}`

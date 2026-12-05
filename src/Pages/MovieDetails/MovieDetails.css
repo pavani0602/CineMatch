@@ -179,3 +179,27 @@
     font-size: 1rem;
   }
 }
+/* Trailer unavailable fallback */
+.no-trailer-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.trailer-unavailable {
+  text-align: center;
+  max-width: 420px;
+}
+
+.trailer-unavailable h2 {
+  color: #D9B89C;
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.trailer-unavailable p {
+  color: #CFC3B7;
+  font-size: 1rem;
+  line-height: 1.7;
+}

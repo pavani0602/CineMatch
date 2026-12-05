@@ -6,9 +6,27 @@ import Discover from './Pages/Discover/Discover.jsx';
 import Home from './Pages/Home/Home.jsx';
 import Footer from './components/Footer/Footer.jsx';
 import MovieDetails from './Pages/MovieDetails/MovieDetails.jsx';
+import { getTrendingMovies } from './Services/movieApi.js';
 // import './App.css'
 
 function App() {
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+  async function loadMovies() {
+    try {
+      const trendingMovies = await getTrendingMovies();
+      setMovies(trendingMovies);
+    } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+  }
+
+  loadMovies();
+}, []);
   const linksHome = ["Home", "Discover", "Watchlist", "Favorites"];
   const linksDiscover = ["Home","Movies", "TV Shows", "Anime"];
   const [watchlist, setWatchlist] = useState(() => {
@@ -73,48 +91,50 @@ function App() {
       prevFavorites.filter((movie) => movie.id !== movieId) 
     );
   } 
-  const movies = [
-    {
-      id:1, 
-      title: "Sita Ramam",
-      description: "A heartwarming tale of love and destiny.",
-      year: 2022,
-      rating: 8.5,
-      poster: "/public/sita-ramam.png",
-      genre: "Romance",
-      trailerUrl: "https://www.youtube.com/embed/Ljk6tGZ1l3A"
-    },
-    {
-      id:2,
-      title: "The Great Adventure",
-      description: "An epic journey across uncharted lands.",
-      year: 2021,
-      rating: 7.8,
-      poster: "/public/the-great-adventure.png",
-      genre: "Romance",
-      trailerUrl: "https://www.youtube.com/embed/NhSz86YpihM"
-    },
-    {
-      id:3,
-      title: "Mystery of the Night",
-      description: "A thrilling mystery that keeps you on the edge.",
-      year: 2023,
-      rating: 9.0,
-      poster: "/public/mystery-of-the-night.png",
-      genre:"Thriller",
-      trailerUrl: "https://www.youtube.com/embed/t6_XoTqimP4"
-    },
-    {
-      id:4,
-      title: "My name is Nobody",
-      description: "A hilarious comedy that will leave you in stitches.",
-      year: 2020,
-      rating: 7.2,
-      poster: "/public/my-name-is-nobody.png",
-      genre:"Comedy",
-      trailerUrl: "https://www.youtube.com/embed/TMUX8y8bXWE"
-    }
-  ];  
+  if (loading) return <p>Loading Movies...</p>;
+  if (error) return <p>Error: {error}</p>;
+  // const movies = [
+  //   {
+  //     id:1, 
+  //     title: "Sita Ramam",
+  //     description: "A heartwarming tale of love and destiny.",
+  //     year: 2022,
+  //     rating: 8.5,
+  //     poster: "/public/sita-ramam.png",
+  //     genre: "Romance",
+  //     trailerUrl: "https://www.youtube.com/embed/Ljk6tGZ1l3A"
+  //   },
+  //   {
+  //     id:2,
+  //     title: "The Great Adventure",
+  //     description: "An epic journey across uncharted lands.",
+  //     year: 2021,
+  //     rating: 7.8,
+  //     poster: "/public/the-great-adventure.png",
+  //     genre: "Romance",
+  //     trailerUrl: "https://www.youtube.com/embed/NhSz86YpihM"
+  //   },
+  //   {
+  //     id:3,
+  //     title: "Mystery of the Night",
+  //     description: "A thrilling mystery that keeps you on the edge.",
+  //     year: 2023,
+  //     rating: 9.0,
+  //     poster: "/public/mystery-of-the-night.png",
+  //     genre:"Thriller",
+  //     trailerUrl: "https://www.youtube.com/embed/t6_XoTqimP4"
+  //   },
+  //   {
+  //     id:4,
+  //     title: "My name is Nobody",
+  //     description: "A hilarious comedy that will leave you in stitches.",
+  //     year: 2020,
+  //     rating: 7.2,
+  //     poster: "/public/my-name-is-nobody.png",
+  //     genre:"Comedy",
+  //     trailerUrl: "https://www.youtube.com/embed/TMUX8y8bXWE"
+  //   }
+  // ];  
   return (
     <>
       

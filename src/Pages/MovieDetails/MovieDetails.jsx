@@ -1,10 +1,11 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import {useState,useEffect} from 'react';
+import {getMovieDetails} from '../../Services/movieApi.js';
 import FavoriteButton from '../../components/FavriteButton/FavoriteButton.jsx';
 import WatchlistButton from '../../components/WatchlistButton/WatchlistButton.jsx';
 import './MovieDetails.css';
 
 function MovieDetails({
-  movies,
   onAddToFavorites,
   onRemoveFromFavorites,
   favorites,
@@ -13,8 +14,32 @@ function MovieDetails({
   onRemoveFromWatchlist
 }) {
   const { id } = useParams();
-  const movie = movies.find((movie) => movie.id === Number(id));
   const navigate = useNavigate();
+  const [movie, setMovie] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(()=>{
+    async function fetchMovieDetails() {
+      try {
+        const details = await getMovieDetails(id);
+        setMovie(details);
+      } catch (error) {
+        console.error(error);
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchMovieDetails();
+  }
+  , [id]);
+  if(loading) {
+    return <div className="loading-screen"><h1>Loading...</h1></div>;
+  } 
+  if(error) {
+    return <div className="error-screen"><h1>{error}</h1></div>;
+  }
+  
 
   if (!movie) {
     return <div className="error-screen"><h1>Movie not found!</h1></div>;
@@ -31,13 +56,20 @@ function MovieDetails({
       </button>
 
       <main className="movie-container">
-        <section className="trailer-player">
-          <iframe
-            src={`${movie.trailerUrl}?autoplay=0&controls=1&rel=0`}
-            title={`${movie.title} Trailer`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
+        <section className={`trailer-player ${!movie?.trailerUrl ? 'no-trailer-container' : ''}`}>
+          {movie?.trailerUrl ? (
+            <iframe
+              src={`${movie.trailerUrl}?autoplay=0&controls=1&rel=0`}
+              title={`${movie.title} Trailer`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            <div className="trailer-unavailable">
+              <h2>Trailer Unavailable</h2>
+              <p>Sorry, no YouTube trailer is available for this movie.</p>
+            </div>
+          )}
         </section>
 
         <div className="movie-info">

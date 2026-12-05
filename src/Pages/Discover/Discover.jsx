@@ -1,5 +1,6 @@
 import './Discover.css';
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
+import { searchMovies } from '../../Services/movieApi.js';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
 function Discover(props) {
@@ -7,6 +8,28 @@ function Discover(props) {
   const [searchParams,setSearchParams]=useSearchParams();
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchResults, setSearchResults] = useState([]);
+  useEffect(() => {
+  async function loadSearchResults() {
+    if (!searchText.trim()) {
+      setSearchResults([]);
+      setTotalPages(1);
+      return;
+    }
+
+    try {
+      const results = await searchMovies(searchText, currentPage);
+      setSearchResults(results.movies);
+      setTotalPages(results.totalPages);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  loadSearchResults();
+}, [searchText, currentPage]);
   const[selectedGenre,setSelectedGenre]=useState(()=>{
     const genre=searchParams.get('genre');
     if(genre===null) return 'All genres';
@@ -15,7 +38,8 @@ function Discover(props) {
   const[selectedYear,setSelectedYear]=useState('Any year');
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
-  const filteredMovies = movies.filter((movie) => {
+  const moviesToFilter = searchText.trim() ? searchResults : movies;
+  const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
     const matchesGenre = 
       selectedGenre === 'All genres' || 
@@ -63,7 +87,6 @@ function Discover(props) {
     newParams.delete('genre'); //deletes genre parameter
     setSearchParams(newParams); //updates url.
   }
-  
   return (
     <main className="discover-page">
       <section className="discover-intro">
@@ -81,7 +104,10 @@ function Discover(props) {
             type="text" 
             placeholder="Search by title..." 
             value={searchText}
-            onChange={(event)=>setSearchText(event.target.value)}
+            onChange={(event) => {
+              setSearchText(event.target.value);
+              setCurrentPage(1);
+            }}
           />
         </div>
         <div className="discover-filter-grid">
@@ -177,6 +203,25 @@ function Discover(props) {
             onAddToWatchlist={onAddToWatchlist}
             onRemoveFromWatchlist={onRemoveFromWatchlist}
           />
+          {searchText.trim() && (
+            <div className="pagination">
+              <button
+                onClick={() => setCurrentPage(currentPage - 1)}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </button>
+
+              <span>Page {currentPage} of {totalPages}</span>
+
+              <button
+                onClick={() => setCurrentPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </main>

@@ -1,0 +1,83 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+
+dotenv.config();
+
+const app = express();
+
+const TMDB_TOKEN = process.env.TMDB_READ_ACCESS_TOKEN;
+
+app.use(cors({
+  origin: "http://localhost:5173"
+}));
+
+app.get("/api/health", (req, res) => {
+  res.json({ message: "CineMatch server is running!" });
+});
+
+app.get("/api/trending", async (req, res) => {
+  try {
+    const response = await fetch(
+      "https://api.themoviedb.org/3/trending/movie/day",
+      {
+        headers: {
+          Authorization: `Bearer ${TMDB_TOKEN}`,
+          accept: "application/json"
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch trending movies" });
+  }
+});
+
+app.get("/api/search", async (req, res) => {
+    const query = req.query.query;
+    const page = req.query.page || 1;
+    console.log("Requested page:", page);
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
+            {
+            headers: {
+                Authorization: `Bearer ${TMDB_TOKEN}`,
+                accept: "application/json"
+            }
+            }
+        );
+        const data = await response.json();
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to search movies" });
+    }
+});
+
+app.get("/api/movie/:id",async (req, res) => {
+    const movieId = req.params.id;
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/movie/${movieId}?append_to_response=videos`,
+            {
+            headers: {
+                Authorization: `Bearer ${TMDB_TOKEN}`,
+                accept: "application/json"
+            }
+            }
+        );
+        const data = await response.json();
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to fetch movie details" });
+    }
+});
+    
+const PORT = 5000;
+
+app.listen(PORT, () => {
+  console.log(`CineMatch server running on http://localhost:${PORT}`);
+});

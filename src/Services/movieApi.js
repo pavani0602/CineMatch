@@ -1,0 +1,93 @@
+const GENRE_MAP = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  14: "Fantasy",
+  27: "Horror",
+  10749: "Romance",
+  878: "Science Fiction",
+  53: "Thriller"
+};
+const API_BASE_URL = "http://localhost:5000/api";
+
+const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
+
+export async function getTrendingMovies() {
+  const response = await fetch(`${API_BASE_URL}/trending`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch trending movies");
+  }
+
+  const data = await response.json();
+
+  return data.results.map((movie) => ({
+  id: movie.id,
+  title: movie.title,
+  description: movie.overview,
+  year: movie.release_date?.slice(0, 4),
+  rating: movie.vote_average,
+  poster: movie.poster_path
+    ? `${IMAGE_BASE_URL}${movie.poster_path}`
+    : null,
+  genre: GENRE_MAP[movie.genre_ids?.[0]] || "Unknown",
+  trailerUrl: ""
+}));
+}
+
+export async function searchMovies(searchText,page=1) {
+    const response = await fetch(`${API_BASE_URL}/search?query=${encodeURIComponent(searchText)}&page=${page}`);
+    if (!response.ok) {
+        throw new Error("Failed to search movies");
+        }
+    const data = await response.json();
+    return {
+        movies : data.results.map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        description: movie.overview,
+        year: movie.release_date?.slice(0, 4),
+        rating: movie.vote_average,
+        poster: movie.poster_path
+          ? `${IMAGE_BASE_URL}${movie.poster_path}`
+          : null,
+        genre: GENRE_MAP[movie.genre_ids?.[0]] || "Unknown",
+        trailerUrl: ""
+    })),
+    page: data.page,
+    totalPages: data.total_pages
+};
+}
+
+
+export async function getMovieDetails(movieId) {
+    const response = await fetch(`${API_BASE_URL}/movie/${movieId}`);
+    if (!response.ok) {
+        throw new Error("Failed to fetch movie details");
+    }
+    const data = await response.json();
+    return {
+        id: data.id,
+        title: data.title,
+        description: data.overview,
+        year: data.release_date?.slice(0, 4),
+        rating: data.vote_average,
+        poster: data.poster_path
+            ? `${IMAGE_BASE_URL}${data.poster_path}`
+            : null,
+        genre: data.genres?.map((genre) => genre.name).join(", ") || "Unknown",
+        trailerUrl: data.videos?.results?.find(
+            (video) => video.type === "Trailer" && video.site === "YouTube"
+        )?.key
+            ? `https://www.youtube.com/embed/${
+                data.videos.results.find(
+                    (video) => video.type === "Trailer" && video.site === "YouTube"
+                ).key
+            }`
+            : ""
+    };
+}

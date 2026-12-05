@@ -1,0 +1,61 @@
+.movie-row-section {
+    padding: 24px var(--page-padding);
+}
+
+.movie-row-heading {
+    margin-bottom: 20px;
+    color: var(--color-text);
+}
+
+.movie-row-heading h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.movie-row-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding-bottom: 16px;
+}
+
+.movie-row-container article {
+    flex: 0 0 220px;
+    width: 220px;
+}
+
+/* Hide scrollbar while preserving horizontal scrolling */
+.movie-row-container::-webkit-scrollbar {
+    display: none;
+}
+
+.movie-row-container {
+    scrollbar-width: none;
+}
+
+.movie-row-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    color: var(--color-text);
+}
+
+.movie-row-heading h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.explore-more-link {
+    background: none;
+    border: none;
+    color: var(--color-accent);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.explore-more-link:hover {
+    color: var(--color-text);
+}

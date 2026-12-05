@@ -44,6 +44,38 @@ export async function getTrendingMovies() {
 }));
 }
 
+export async function getMoviesByLanguage(languageCode, page = 1) {
+  const response = await fetch(
+    `${API_BASE_URL}/language/${languageCode}?page=${page}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch language movies");
+  }
+
+  const data = await response.json();
+
+  const movies = data.results.map((movie) => ({
+    id: movie.id,
+    title: movie.title,
+    description: movie.overview,
+    year: movie.release_date?.slice(0, 4),
+    rating: movie.vote_average,
+    poster: movie.poster_path
+      ? `${IMAGE_BASE_URL}${movie.poster_path}`
+      : null,
+    backdrop: movie.backdrop_path
+      ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
+      : null,
+    genre: GENRE_MAP[movie.genre_ids?.[0]] || "Unknown",
+    trailerUrl: ""
+  }));
+  return {
+    movies,
+    totalPages: data.total_pages
+};
+}
+
 export async function getMoviesByGenre(genreId, page = 1) {
     const response = await fetch(
         `${API_BASE_URL}/genre/${genreId}?page=${page}`

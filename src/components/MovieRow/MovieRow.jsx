@@ -1,0 +1,50 @@
+import MovieCard from '../MovieCard/MovieCard';
+import './MovieRow.css';
+import { useNavigate } from 'react-router-dom';
+
+function MovieRow(props) {
+    const {
+        title,
+        movies,
+        languageCode,
+        favorites,
+        watchlist,
+        onAddToFavorites,
+        onRemoveFromFavorites,
+        onAddToWatchlist,
+        onRemoveFromWatchlist
+    } = props;
+    const navigate = useNavigate();
+
+    return (
+        <section className="movie-row-section">
+            <div className="movie-row-heading">
+                <h2>{title}</h2>
+
+                <button
+                    className="explore-more-link"
+                    onClick={() => navigate(`/discover?language=${languageCode}`)}
+                >
+                    Explore More →
+                </button>
+            </div>
+
+            <div className="movie-row-container">
+                {movies.map((movie) => (
+                    <MovieCard
+                        key={movie.id}
+                        movie={movie}
+                        onAddToFavorites={onAddToFavorites}
+                        onRemoveFromFavorites={onRemoveFromFavorites}
+                        isFavorite={favorites.some((item) => item.id === movie.id)}
+                        isInWatchlist={watchlist.some((item) => item.id === movie.id)}
+                        onAddToWatchlist={onAddToWatchlist}
+                        onRemoveFromWatchlist={onRemoveFromWatchlist}
+                    />
+                ))}
+            </div>
+        </section>
+    );
+}
+
+export default MovieRow;

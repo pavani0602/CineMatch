@@ -102,6 +102,28 @@ app.get("/api/movie/:id",async (req, res) => {
 }
 });
 
+app.get("/api/language/:code", async (req, res) => {
+    const languageCode = req.params.code;
+    const page = req.query.page || 1;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/discover/movie?with_original_language=${languageCode}&sort_by=popularity.desc&page=${page}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ message: "Failed to fetch language movies" });
+    }
+});
+
 const PORT = 5000;
 
 app.listen(PORT, () => {

@@ -2,7 +2,7 @@ import './Discover.css';
 import {useState, useEffect} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
-import { searchMovies, getMoviesByGenre } from '../../Services/movieApi.js';
+import { searchMovies, getMoviesByGenre, getMoviesByLanguage } from '../../Services/movieApi.js';
 
 function Discover(props) {
   const GENRE_IDS = {
@@ -14,6 +14,9 @@ function Discover(props) {
   };
   const {movies, favorites, onAddToFavorites, onRemoveFromFavorites,watchlist, onAddToWatchlist, onRemoveFromWatchlist} = props;
   const [searchParams,setSearchParams]=useSearchParams();
+  const languageFromUrl = searchParams.get('language');
+  const [languageResults, setLanguageResults] = useState([]);
+  const [languageTotalPages, setLanguageTotalPages] = useState(1);
   // const genreFromUrl=searchParams.get('genre');
   const[searchText,setSearchText]=useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -66,15 +69,36 @@ function Discover(props) {
   }
   loadGenreResults();
 }, [selectedGenre, currentPage, searchText]);
+useEffect(() => {
+    async function loadLanguageResults() {
+        if (!languageFromUrl) {
+            setLanguageResults([]);
+            setLanguageTotalPages(1);
+            return;
+        }
+
+        try {
+            const results = await getMoviesByLanguage(languageFromUrl, currentPage);
+            setLanguageResults(results.movies);
+            setLanguageTotalPages(results.totalPages);
+        } catch (error) {
+            console.error("Failed to fetch language movies:", error);
+        }
+    }
+
+    loadLanguageResults();
+}, [languageFromUrl, currentPage]);
   const[selectedYear,setSelectedYear]=useState('Any year');
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
   // const moviesToFilter = searchText.trim() ? searchResults : movies;
   const moviesToFilter = searchText.trim()
     ? searchResults
-    : selectedGenre !== 'All genres'
-      ? genreResults
-      : movies;
+    : languageFromUrl
+      ? languageResults
+      : selectedGenre !== 'All genres'
+        ? genreResults
+        : movies;
   const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
     const matchesGenre =
@@ -120,9 +144,11 @@ function Discover(props) {
     : sortedMovies;
   const activeTotalPages = searchText.trim()
     ? Math.max(1, Math.ceil(filteredMovies.length / moviesPerPage))
-    : selectedGenre !== 'All genres'
-      ? genreTotalPages
-      : 1;
+    : languageFromUrl
+      ? languageTotalPages
+      : selectedGenre !== 'All genres'
+        ? genreTotalPages
+        : 1;
   const handleClearFilters=()=>{
     setSearchText('');
     setSelectedGenre('All genres');
@@ -133,7 +159,9 @@ function Discover(props) {
     //clears only genre query
     const newParams = new URLSearchParams(searchParams); //creates copy of current query parameters
     newParams.delete('genre'); //deletes genre parameter
+    newParams.delete('language'); //deletes language parameter
     setSearchParams(newParams); //updates url.
+    
   }
   return (
     <main className="discover-page">
@@ -258,7 +286,7 @@ function Discover(props) {
             onAddToWatchlist={onAddToWatchlist}
             onRemoveFromWatchlist={onRemoveFromWatchlist}
           />
-          {(searchText.trim() || selectedGenre !== 'All genres') && (
+          {(searchText.trim() || languageFromUrl || selectedGenre !== 'All genres') && (
             <div className="pagination">
               <button
                 onClick={() => setCurrentPage(currentPage - 1)}

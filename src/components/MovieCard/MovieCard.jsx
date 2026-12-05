@@ -25,7 +25,7 @@ function MovieCard(props) {
           />
         </div>
         <h2 onClick={() => navigate(`/movie/${movie.id}`)}>{movie.title}</h2>
-        <p>{movie.description}</p>
+        <p className="movie-description">{movie.description}</p>
         <p>Year: {movie.year}  ⭐Rating: {movie.rating}</p>
         <FavoriteButton 
           movie={movie}

@@ -7,6 +7,7 @@ import Home from './Pages/Home/Home.jsx';
 import Footer from './components/Footer/Footer.jsx';
 import MovieDetails from './Pages/MovieDetails/MovieDetails.jsx';
 import { getTrendingMovies } from './Services/movieApi.js';
+import MySpace from './Pages/MySpace/MySpace.jsx';
 // import './App.css'
 
 function App() {
@@ -140,6 +141,13 @@ function App() {
     <>
       
       <Routes>
+        <Route 
+          path="/my-space" 
+          element={<MySpace 
+            favorites={favorites}
+            watchlist={watchlist}
+            />} 
+          />
         <Route
           path="/"
           element={

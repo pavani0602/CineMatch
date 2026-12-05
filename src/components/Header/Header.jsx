@@ -3,7 +3,7 @@ import './Header.css';
 import { NavLink } from 'react-router-dom';
 function Header(props) {
   // Destructure props for cleaner code
-  const { title, links, isLoggedIn , userProfileImg } = props;
+  const { title, links } = props;
 
   return (
     <header>
@@ -22,23 +22,9 @@ function Header(props) {
       </div>
 
       <div className="right">
-        {isLoggedIn ? (
-          <>
-            <NavLink to="/contact" className="contact-link">
-              Contact Us
-            </NavLink>
-            <img 
-              src={userProfileImg || "default-avatar.png"} 
-              alt="Profile" 
-              className="profile-icon" 
-            />
-          </>
-        ) : (
-          <>
-            <button className="login-button">Login</button>
-            <button className="signup-button">Sign Up</button>
-          </>
-        )}
+        <NavLink to="/my-space" className="profile-icon-link">
+          <span>👤</span>
+        </NavLink>
       </div>
     </header>
   );

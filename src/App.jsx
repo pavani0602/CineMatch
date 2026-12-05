@@ -18,6 +18,7 @@ function App() {
     try {
       const trendingMovies = await getTrendingMovies();
       setMovies(trendingMovies);
+      console.log(trendingMovies.slice(0, 5));
     } catch (err) {
         setError(err.message);
       } finally {

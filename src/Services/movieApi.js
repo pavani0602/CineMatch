@@ -16,6 +16,8 @@ const API_BASE_URL = "http://localhost:5000/api";
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
+const BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/original";
+
 export async function getTrendingMovies() {
   const response = await fetch(`${API_BASE_URL}/trending`);
 
@@ -33,6 +35,9 @@ export async function getTrendingMovies() {
   rating: movie.vote_average,
   poster: movie.poster_path
     ? `${IMAGE_BASE_URL}${movie.poster_path}`
+    : null,
+  backdrop: movie.backdrop_path
+    ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
     : null,
   genre: GENRE_MAP[movie.genre_ids?.[0]] || "Unknown",
   trailerUrl: ""

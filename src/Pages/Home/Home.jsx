@@ -1,16 +1,33 @@
 import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
 import  {useNavigate} from 'react-router-dom';
+import {useState,useEffect} from 'react';
 import './Home.css';
 
 function Home(props) {
     const navigate = useNavigate();
     const {movies, favorites, watchlist, onAddToFavorites, onRemoveFromFavorites, onAddToWatchlist, onRemoveFromWatchlist} = props;
+    const heroMovies = movies.slice(0, 5);
+    const [activeSlide, setActiveSlide] = useState(0);
+    const currentMovie = heroMovies[activeSlide];
+    useEffect(() => {
+        if (heroMovies.length <= 1) return;
+        const interval = setInterval(() => {
+            setActiveSlide((prevSlide) => (prevSlide + 1) % heroMovies.length);
+        }, 10000); // Change slide every 10 seconds
+
+        return () => clearInterval(interval); // Cleanup on unmount
+    }, [heroMovies.length]);
 
     return (
         <main className="home-page">
         <section className="hero">
             {/* Background Canvas Layer */}
-            <img src="/hero-img.png" alt="Cinematic movie scene" className="hero-image" />
+            {/* <img src="/hero-img.png" alt="Cinematic movie scene" className="hero-image" /> */}
+            <img
+                src={currentMovie?.backdrop}
+                alt={currentMovie?.title || "Trending movie"}
+                className="hero-image"
+            />
             
             {/* Shadow Mask Layer */}
             <div className="hero-gradient-overlay"></div>
@@ -18,6 +35,12 @@ function Home(props) {
             {/* Floating Text Stack */}
             <div className="hero-content">
             <p className="hero-eyebrow">YOUR NEXT FAVORITE FILM AWAITS</p>
+            {currentMovie && (
+                <div className="hero-featured-movie">
+                    <h2>{currentMovie.title}</h2>
+                    <p>⭐ {currentMovie.rating.toFixed(1)} / 10</p>
+                </div>
+            )}
             <h1>Find your next <span>Obsession.</span></h1>
             <p className="hero-description">
                 Discover movies worth watching, save the ones you love, and build your own personal movie collection.

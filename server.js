@@ -9,7 +9,10 @@ const app = express();
 const TMDB_TOKEN = process.env.TMDB_READ_ACCESS_TOKEN;
 
 app.use(cors({
-  origin: "http://localhost:5173"
+  origin: [
+    "http://localhost:5173",
+    "https://cinematch-frontend-p4wx.onrender.com"
+  ]
 }));
 
 app.get("/api/health", (req, res) => {

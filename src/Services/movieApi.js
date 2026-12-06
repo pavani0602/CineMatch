@@ -12,7 +12,7 @@ const GENRE_MAP = {
   878: "Science Fiction",
   53: "Thriller"
 };
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://cinematch-backend-t0wp.onrender.com/api";
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 

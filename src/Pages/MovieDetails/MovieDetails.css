@@ -212,3 +212,43 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 600px) {
+  .movie-page {
+    padding: 16px 14px 36px;
+  }
+
+  .movie-main-title {
+    font-size: clamp(28px, 8vw, 36px);
+    letter-spacing: -0.5px;
+  }
+
+  .movie-quick-tags {
+    gap: 8px;
+  }
+
+  .meta-tag {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .movie-main-description {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .movie-actions-row {
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .movie-actions-row button,
+  .btn-secondary {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+
+  .trailer-unavailable h2 {
+    font-size: 1.4rem;
+  }
+}

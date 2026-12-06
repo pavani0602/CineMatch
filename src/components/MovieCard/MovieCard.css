@@ -77,3 +77,23 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+@media (max-width: 600px) {
+  .movie-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .movie-card h2 {
+    font-size: 16px;
+  }
+
+  .movie-card p {
+    font-size: 13px;
+  }
+
+  .movie-poster-container .watchlist-button {
+    top: 7px;
+    right: 7px;
+    padding: 7px;
+  }
+}

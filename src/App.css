@@ -266,3 +266,36 @@
   background: #E8CBB2;
   transform: translateY(-2px);
 }
+
+@media (max-width: 600px) {
+  .collection-page-heading {
+    padding: 26px 16px 20px;
+  }
+
+  .collection-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .collection-page-heading p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .empty-collection {
+    padding: 32px 16px;
+  }
+
+  .empty-collection h2 {
+    font-size: 23px;
+  }
+
+  .empty-collection p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .empty-collection button {
+    padding: 11px 20px;
+    font-size: 14px;
+  }
+}

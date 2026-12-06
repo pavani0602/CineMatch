@@ -20,7 +20,7 @@ function Discover(props) {
   Comedy: 35,
   Animation: 16
 };
-const languages = ['ko', 'zh'];
+  const languages = ['ko', 'zh'];
   const [dramaResults, setDramaResults] = useState([]);
   const [dramaTotalPages, setDramaTotalPages] = useState(1);
   const [animeResults, setAnimeResults] = useState([]);

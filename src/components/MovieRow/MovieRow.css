@@ -59,3 +59,32 @@
 .explore-more-link:hover {
     color: var(--color-text);
 }
+
+@media (max-width: 600px) {
+  .movie-row-section {
+    padding: 20px 16px;
+  }
+
+  .movie-row-heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .movie-row-heading h2 {
+    font-size: 1.25rem;
+  }
+
+  .explore-more-link {
+    font-size: 0.85rem;
+  }
+
+  .movie-row-container {
+    gap: 14px;
+    padding-bottom: 12px;
+  }
+
+  .movie-row-container article {
+    flex: 0 0 165px;
+    width: 165px;
+  }
+}

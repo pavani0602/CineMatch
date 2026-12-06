@@ -369,3 +369,59 @@
     gap: 8px;
   }
 }
+
+@media (max-width: 600px) {
+  .hero {
+    height: 65vh;
+    min-height: 420px;
+  }
+
+  .hero-content {
+    padding: 30px 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 8vw, 36px);
+    letter-spacing: -0.8px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .hero-button {
+    padding: 12px 22px;
+    font-size: 14px;
+  }
+
+  .trending-section {
+    padding-top: 24px;
+  }
+
+  .section-heading {
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .view-all-link {
+    font-size: 12px;
+  }
+
+  .genre-section {
+    padding: 20px 16px 48px;
+  }
+
+  .genre-card-content {
+    padding: 20px 16px;
+  }
+
+  .genre-name {
+    font-size: 20px;
+  }
+}

@@ -52,7 +52,7 @@ The backend serves as a supporting layer for TMDB API integration, while fronten
 ## My Collections
 ![Favorites](screenshots/Favorites%20SS.png)
 ![Watchlist](screenshots/WatchList%20SS.png)
-![Watched](screenshots/watched%20SS.png)
+![Watched](screenshots/Watched%20SS.png)
 
 ## 🛠️ Tech Stack
 

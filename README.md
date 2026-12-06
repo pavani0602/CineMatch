@@ -35,6 +35,12 @@ The backend serves as a supporting layer for TMDB API integration, while fronten
 - **Loading & Error States:** Handle loading, errors, and empty results.
 - **Responsive Design:** Optimized layouts for desktop, tablet, and mobile devices.
 
+## 🌐 Live Demo
+
+**[Explore CineMatch](https://cinematch-frontend-p4wx.onrender.com)**
+
+The application is deployed using Render, with a React frontend and an Express.js backend.
+
 ## 📸 Screenshots
 
 ### Home Page

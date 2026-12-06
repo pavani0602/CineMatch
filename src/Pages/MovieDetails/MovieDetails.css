@@ -252,3 +252,161 @@
     font-size: 1.4rem;
   }
 }
+.cast-section {
+    margin: 3rem 2rem;
+}
+
+.cast-section h2 {
+    color: var(--color-text);
+    margin-bottom: 1.5rem;
+}
+
+.cast-container {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+}
+
+.cast-card {
+    flex: 0 0 140px;
+    text-align: center;
+    color: var(--color-text);
+}
+
+.cast-card img {
+    width: 120px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.cast-card h3 {
+    font-size: 0.95rem;
+    margin: 0.7rem 0 0.3rem;
+}
+
+.cast-card p {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.similar-movies-section {
+    width: 100%;
+    margin-top: 3rem;
+    padding: 0 2rem;
+    box-sizing: border-box;
+}
+
+.similar-movies-section h2 {
+    color: var(--color-text);
+    margin: 0 0 1.5rem;
+}
+
+.similar-movies-section .movie-grid {
+    padding: 0;
+}
+
+.cast-container {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+
+    /* Hide scrollbar */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cast-container::-webkit-scrollbar {
+    display: none;
+}
+
+/* Similar Movies row */
+.movie-page .movie-row-section {
+    margin-top: 3rem;
+    padding: 0 2rem;
+}
+
+.movie-page .movie-row-heading {
+    margin-bottom: 1.2rem;
+}
+
+.movie-page .movie-row-heading h2 {
+    color: var(--color-text);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+/* Horizontal scrolling */
+.movie-page .movie-row-container {
+    gap: 20px;
+    padding: 0 0 12px;
+    overflow-x: auto;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.movie-page .movie-row-container::-webkit-scrollbar {
+    display: none;
+}
+/* Shared alignment for Cast and Similar Movies */
+.cast-section,
+.movie-page .movie-row-section {
+    width: 100%;
+    margin: 3rem 0 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Section headings */
+.cast-section h2,
+.movie-page .movie-row-heading h2 {
+    color: var(--color-text);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem;
+}
+
+/* Cast horizontal row */
+.cast-container {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cast-container::-webkit-scrollbar {
+    display: none;
+}
+
+/* Similar Movies horizontal row */
+.movie-page .movie-row-heading {
+    margin-bottom: 0;
+}
+
+.movie-page .movie-row-container {
+    gap: 20px;
+    padding: 0 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.movie-page .movie-row-container::-webkit-scrollbar {
+    display: none;
+}
+
+.cast-section,
+.movie-page .movie-row-section {
+    width: 100%;
+    margin: 3rem 0 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+

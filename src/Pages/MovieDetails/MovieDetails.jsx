@@ -1,9 +1,11 @@
 import { useParams, useNavigate, useSearchParams} from 'react-router-dom';
 import {useState,useEffect} from 'react';
-import {getMovieDetails} from '../../Services/movieApi.js';
+import {getMovieDetails, getMovieCredits, getSimilarMovies} from '../../Services/movieApi.js';
 import FavoriteButton from '../../components/FavriteButton/FavoriteButton.jsx';
 import WatchlistButton from '../../components/WatchlistButton/WatchlistButton.jsx';
 import WatchedButton from '../../components/WatchedButton/WatchedButton.jsx';
+import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
+import MovieRow from '../../components/MovieRow/MovieRow.jsx';
 import './MovieDetails.css';
 
 function MovieDetails({
@@ -24,21 +26,37 @@ function MovieDetails({
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  useEffect(()=>{
+  const [cast, setCast] = useState([]);
+  const [similarMovies, setSimilarMovies] = useState([]);
+  useEffect(() => {
     async function fetchMovieDetails() {
-      try {
-        const details = await getMovieDetails(id, mediaType);
-        setMovie(details);
-      } catch (error) {
-        console.error(error);
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
+        try {
+            const details = await getMovieDetails(id, mediaType);
+            setMovie(details);
+
+            if (mediaType === 'movie') {
+                const [credits, similar] = await Promise.all([
+                    getMovieCredits(id),
+                    getSimilarMovies(id)
+                ]);
+
+                setCast(credits);
+                setSimilarMovies(similar);
+            } else {
+                setCast([]);
+                setSimilarMovies([]);
+            }
+
+        } catch (error) {
+            console.error(error);
+            setError(error.message);
+        } finally {
+            setLoading(false);
+        }
     }
+
     fetchMovieDetails();
-  }
-  , [id, mediaType]);
+}, [id, mediaType]);
   if(loading) {
     return <div className="loading-screen"><h1>Loading...</h1></div>;
   } 
@@ -120,6 +138,41 @@ function MovieDetails({
           </div>
         </div>
       </main>
+      {mediaType === 'movie' && cast.length > 0 && (
+          <section className="cast-section">
+              <h2>Top Cast</h2>
+
+              <div className="cast-container">
+                  {cast.slice(0, 10).map((actor) => (
+                      <div className="cast-card" key={actor.id}>
+                          <img
+                              src={actor.profile || '/default-profile.png'}
+                              alt={actor.name}
+                          />
+                          <h3>{actor.name}</h3>
+                          <p>{actor.character}</p>
+                      </div>
+                  ))}
+              </div>
+          </section>
+      )}
+
+      {mediaType === 'movie' && similarMovies.length > 0 && (
+          <section className="similar-movies-section">
+              <MovieRow
+                  title="Similar Movies"
+                  movies={similarMovies}
+                  isLoading={false}
+                  favorites={favorites}
+                  watchlist={watchlist}
+                  onAddToFavorites={onAddToFavorites}
+                  onRemoveFromFavorites={onRemoveFromFavorites}
+                  onAddToWatchlist={onAddToWatchlist}
+                  onRemoveFromWatchlist={onRemoveFromWatchlist}
+                  showExploreMore={false}
+              />
+          </section>
+      )}
     </div>
   );
 }

@@ -167,6 +167,67 @@ app.get("/api/movie/:id",async (req, res) => {
 }
 });
 
+app.get("/api/movie/:id/credits", async (req, res) => {
+    const movieId = req.params.id;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/movie/${movieId}/credits`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("TMDB movie credits request failed");
+        }
+
+        const data = await response.json();
+        res.json(data);
+
+    } catch (error) {
+        console.error("Movie credits API error:", error);
+
+        res.status(500).json({
+            message: "Failed to fetch movie credits"
+        });
+    }
+});
+
+app.get("/api/movie/:id/similar", async (req, res) => {
+    const movieId = req.params.id;
+    const page = req.query.page || 1;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/movie/${movieId}/similar?page=${page}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("TMDB similar movies request failed");
+        }
+
+        const data = await response.json();
+        res.json(data);
+
+    } catch (error) {
+        console.error("Similar movies API error:", error);
+
+        res.status(500).json({
+            message: "Failed to fetch similar movies"
+        });
+    }
+});
+
 app.get("/api/tv/:id", async (req, res) => {
     const tvId = req.params.id;
 

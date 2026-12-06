@@ -14,7 +14,8 @@ function MovieRow(props) {
         onAddToFavorites,
         onRemoveFromFavorites,
         onAddToWatchlist,
-        onRemoveFromWatchlist
+        onRemoveFromWatchlist,
+        showExploreMore = true
     } = props;
     const navigate = useNavigate();
 
@@ -22,17 +23,18 @@ function MovieRow(props) {
         <section className="movie-row-section">
             <div className="movie-row-heading">
                 <h2>{title}</h2>
-
-                <button
-                    className="explore-more-link"
-                    onClick={() => navigate(
-                        type
-                            ? `/discover?type=${type}`
-                            : `/discover?language=${languageCode}`
-                    )}
+                {showExploreMore && (
+                    <button
+                        className="explore-more-link"
+                        onClick={() => navigate(
+                            type
+                                ? `/discover?type=${type}`
+                                : `/discover?language=${languageCode}`
+                        )}
                     >
-                    Explore More →
-                </button>
+                        Explore More →
+                    </button>
+                )}
             </div>
 
             <div className="movie-row-container">

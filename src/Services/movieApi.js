@@ -250,6 +250,53 @@ export async function getMovieDetails(id, mediaType = "movie") {
             : ""
     };
 }
+export async function getMovieCredits(id) {
+    const response = await fetch(
+        `${API_BASE_URL}/movie/${id}/credits`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch movie credits");
+    }
+
+    const data = await response.json();
+
+    return data.cast.map((actor) => ({
+        id: actor.id,
+        name: actor.name,
+        character: actor.character,
+        profile: actor.profile_path
+            ? `${IMAGE_BASE_URL}${actor.profile_path}`
+            : null
+    }));
+}
+export async function getSimilarMovies(id, page = 1) {
+    const response = await fetch(
+        `${API_BASE_URL}/movie/${id}/similar?page=${page}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch similar movies");
+    }
+
+    const data = await response.json();
+
+    return data.results.map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        description: movie.overview,
+        year: movie.release_date?.slice(0, 4) || "N/A",
+        rating: movie.vote_average,
+        poster: movie.poster_path
+            ? `${IMAGE_BASE_URL}${movie.poster_path}`
+            : null,
+        backdrop: movie.backdrop_path
+            ? `${BACKDROP_BASE_URL}${movie.backdrop_path}`
+            : null,
+        genreIds: movie.genre_ids || [],
+        mediaType: "movie"
+    }));
+}
 export async function getDramaShows(languageCode, page = 1) {
     const response = await fetch(
         `${API_BASE_URL}/drama/${languageCode}?page=${page}`

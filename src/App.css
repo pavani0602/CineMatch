@@ -38,6 +38,32 @@
   transform: translateY(-2px);
 }
 
+/* Collection Page Heading */
+
+.collection-page-heading {
+  padding: 40px 32px 24px;
+  color: var(--color-text);
+}
+
+.collection-page-heading h1 {
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+.collection-page-heading p {
+  color: var(--color-muted);
+  font-size: 16px;
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+
+.collection-page-heading span {
+  display: inline-block;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
   .collection-page-heading {
     padding: 26px 16px 20px;

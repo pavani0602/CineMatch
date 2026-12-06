@@ -38,7 +38,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>
+        <p className="copyright">
           &copy; {new Date().getFullYear()} CineMatch. Made for movie lovers.
         </p>
 

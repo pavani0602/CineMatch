@@ -4,7 +4,7 @@ import {getMovieDetails, getMovieCredits, getSimilarMovies} from '../../Services
 import FavoriteButton from '../../components/FavriteButton/FavoriteButton.jsx';
 import WatchlistButton from '../../components/WatchlistButton/WatchlistButton.jsx';
 import WatchedButton from '../../components/WatchedButton/WatchedButton.jsx';
-import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
+// import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
 import MovieRow from '../../components/MovieRow/MovieRow.jsx';
 import './MovieDetails.css';
 

@@ -24,7 +24,7 @@ function Home(props) {
         if (heroMovies.length <= 1) return;
         const interval = setInterval(() => {
             setActiveSlide((prevSlide) => (prevSlide + 1) % heroMovies.length);
-        }, 10000); // Change slide every 10 seconds
+        }, 5000); // Change slide every 5 seconds
 
         return () => clearInterval(interval); // Cleanup on unmount
     }, [heroMovies.length]);
@@ -66,7 +66,15 @@ function Home(props) {
     
     return (
         <main className="home-page">
-        <section className="hero">
+        <section
+            className="hero"
+            onClick={() => {
+                if (currentMovie) {
+                    navigate(`/movie/${currentMovie.id}`);
+                }
+            }}
+            style={{ cursor: currentMovie ? 'pointer' : 'default' }}
+        >
             {/* Background Canvas Layer */}
             {/* <img src="/hero-img.png" alt="Cinematic movie scene" className="hero-image" /> */}
             <img
@@ -91,13 +99,15 @@ function Home(props) {
             <p className="hero-description">
                 Discover movies worth watching, save the ones you love, and build your own personal movie collection.
             </p>
-            <button 
-            className="hero-button" 
-            onClick={() => navigate('/discover')}
-          >
-            Explore Movies →
-          </button>
-
+            <button
+                className="hero-button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    navigate('/discover');
+                }}
+            >
+                Explore Movies →
+            </button>
             </div>
         </section>
 

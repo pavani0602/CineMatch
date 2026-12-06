@@ -349,7 +349,7 @@ function App() {
               ) : (
                 <>
                 <div className="collection-page-heading">
-                  <h1>Your Movie Journey 👁</h1>
+                  <h1>Your Movie Journey 👀</h1>
                   <p>Every movie you've experienced, all in one place.</p>
                   <span>{watched.length} movies</span>
                 </div>

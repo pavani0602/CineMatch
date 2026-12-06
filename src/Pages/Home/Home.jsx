@@ -15,6 +15,7 @@ function Home(props) {
     const [dramaShows, setDramaShows] = useState([]);
     const heroMovies = movies.slice(0, 5);
     const [activeSlide, setActiveSlide] = useState(0);
+    const [isLoading, setIsLoading] = useState(true);
     const currentMovie = heroMovies[activeSlide];
     console.log("Telugu:", teluguMovies);
     console.log("Hindi:", hindiMovies);
@@ -54,8 +55,10 @@ function Home(props) {
                 setEnglishMovies(english.movies);
                 setTvShows(tv.movies);
             } catch (error) {
-                console.error("Failed to fetch language movies:", error);
-            }
+                    console.error("Failed to fetch language movies:", error);
+                } finally {
+                    setIsLoading(false);
+                }
         }
 
         fetchLanguageMovies();
@@ -123,6 +126,7 @@ function Home(props) {
         <MovieRow
             title="Popular in Telugu"
             languageCode="te"
+            isLoading={isLoading}
             movies={teluguMovies}
             favorites={favorites}
             watchlist={watchlist}
@@ -134,6 +138,7 @@ function Home(props) {
         <MovieRow
             title="Popular in Hindi"
             languageCode="hi"
+            isLoading={isLoading}
             movies={hindiMovies}
             favorites={favorites}
             watchlist={watchlist}
@@ -145,6 +150,7 @@ function Home(props) {
         <MovieRow
             title="Popular in English"
             languageCode="en"
+            isLoading={isLoading}
             movies={englishMovies}
             favorites={favorites}
             watchlist={watchlist}
@@ -157,6 +163,7 @@ function Home(props) {
             title="Popular TV Shows"
             // languageCode="tv"
             type="tv"
+            isLoading={isLoading}
             movies={tvShows}
             favorites={favorites}
             watchlist={watchlist}
@@ -167,6 +174,7 @@ function Home(props) {
         />
         <MovieRow
             title="Popular Dramas"
+            isLoading={isLoading}
             movies={dramaShows}
             type="drama"
             favorites={favorites}

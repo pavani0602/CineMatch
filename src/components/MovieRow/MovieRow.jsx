@@ -6,6 +6,7 @@ function MovieRow(props) {
     const {
         title,
         movies,
+        isLoading,
         languageCode,
         type,
         favorites,
@@ -35,19 +36,29 @@ function MovieRow(props) {
             </div>
 
             <div className="movie-row-container">
-                {movies.map((movie) => (
-                    <MovieCard
-                        key={movie.id}
-                        isInMovieRow={true}
-                        movie={movie}
-                        onAddToFavorites={onAddToFavorites}
-                        onRemoveFromFavorites={onRemoveFromFavorites}
-                        isFavorite={favorites.some((item) => item.id === movie.id)}
-                        isInWatchlist={watchlist.some((item) => item.id === movie.id)}
-                        onAddToWatchlist={onAddToWatchlist}
-                        onRemoveFromWatchlist={onRemoveFromWatchlist}
-                    />
-                ))}
+                {isLoading ? (
+                    Array.from({ length: 6 }).map((_, index) => (
+                        <div className="movie-skeleton" key={index}>
+                            <div className="skeleton-poster"></div>
+                            <div className="skeleton-title"></div>
+                            <div className="skeleton-info"></div>
+                        </div>
+                    ))
+                ) : (
+                    movies.map((movie) => (
+                        <MovieCard
+                            key={movie.id}
+                            isInMovieRow={true}
+                            movie={movie}
+                            onAddToFavorites={onAddToFavorites}
+                            onRemoveFromFavorites={onRemoveFromFavorites}
+                            isFavorite={favorites.some((item) => item.id === movie.id)}
+                            isInWatchlist={watchlist.some((item) => item.id === movie.id)}
+                            onAddToWatchlist={onAddToWatchlist}
+                            onRemoveFromWatchlist={onRemoveFromWatchlist}
+                        />
+                    ))
+                )}
             </div>
         </section>
     );

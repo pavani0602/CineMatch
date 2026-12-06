@@ -88,3 +88,49 @@
     width: 165px;
   }
 }
+/* Movie Row Loading Skeletons */
+
+.movie-skeleton {
+    flex: 0 0 180px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.skeleton-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-card);
+    background: linear-gradient(
+        90deg,
+        #38302A 25%,
+        #51463D 50%,
+        #38302A 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-title {
+    width: 75%;
+    height: 14px;
+    border-radius: 6px;
+    background: #51463D;
+}
+
+.skeleton-info {
+    width: 45%;
+    height: 11px;
+    border-radius: 6px;
+    background: #38302A;
+}
+
+@keyframes skeleton-loading {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}

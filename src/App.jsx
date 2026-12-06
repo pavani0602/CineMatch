@@ -126,8 +126,26 @@ function App() {
     );
   }
 
-  if (loading) return <p>Loading Movies...</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (loading) {
+    return (
+        <div className="app-loading">
+            <div className="loading-spinner"></div>
+            <p>Preparing your cinema experience...</p>
+        </div>
+    );
+  }
+  if (error) {
+    return (
+        <div className="app-error">
+            <div className="error-icon">!</div>
+            <h2>Something went wrong</h2>
+            <p>{error}</p>
+            <button onClick={() => window.location.reload()}>
+                Try Again
+            </button>
+        </div>
+    );
+  }
   const handleSurpriseMe = () => {
     const randomIndex = Math.floor(Math.random() * movies.length);
     const randomMovie = movies[randomIndex];

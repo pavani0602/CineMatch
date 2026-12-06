@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams} from 'react-router-dom';
 import {useState,useEffect} from 'react';
 import {getMovieDetails} from '../../Services/movieApi.js';
 import FavoriteButton from '../../components/FavriteButton/FavoriteButton.jsx';
@@ -18,6 +18,8 @@ function MovieDetails({
   onRemoveFromWatched
 }) {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const mediaType = searchParams.get('type') || 'movie';
   const navigate = useNavigate();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,7 +27,7 @@ function MovieDetails({
   useEffect(()=>{
     async function fetchMovieDetails() {
       try {
-        const details = await getMovieDetails(id);
+        const details = await getMovieDetails(id, mediaType);
         setMovie(details);
       } catch (error) {
         console.error(error);
@@ -36,7 +38,7 @@ function MovieDetails({
     }
     fetchMovieDetails();
   }
-  , [id]);
+  , [id, mediaType]);
   if(loading) {
     return <div className="loading-screen"><h1>Loading...</h1></div>;
   } 

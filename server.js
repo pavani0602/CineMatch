@@ -167,6 +167,36 @@ app.get("/api/movie/:id",async (req, res) => {
 }
 });
 
+app.get("/api/tv/:id", async (req, res) => {
+    const tvId = req.params.id;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/tv/${tvId}?append_to_response=videos`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("TMDB TV details request failed");
+        }
+
+        const data = await response.json();
+        res.json(data);
+
+    } catch (error) {
+        console.error("TV details API error:", error);
+
+        res.status(500).json({
+            message: "Failed to fetch TV show details"
+        });
+    }
+});
+
 app.get("/api/language/:code", async (req, res) => {
     const languageCode = req.params.code;
     const page = req.query.page || 1;
@@ -186,6 +216,36 @@ app.get("/api/language/:code", async (req, res) => {
         res.json(data);
     } catch (error) {
         res.status(500).json({ message: "Failed to fetch language movies" });
+    }
+});
+
+app.get("/api/drama/:code", async (req, res) => {
+    const languageCode = req.params.code;
+    const page = Number(req.query.page) || 1;
+
+    try {
+        const response = await fetch(
+            `https://api.themoviedb.org/3/discover/tv?with_original_language=${languageCode}&sort_by=popularity.desc&page=${page}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${TMDB_TOKEN}`,
+                    accept: "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("TMDB drama request failed");
+        }
+
+        const data = await response.json();
+        res.json(data);
+
+    } catch (error) {
+        console.error("Drama API error:", error);
+        res.status(500).json({
+            message: "Failed to fetch drama shows"
+        });
     }
 });
 

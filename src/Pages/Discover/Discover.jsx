@@ -2,7 +2,7 @@ import './Discover.css';
 import {useState, useEffect} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import MovieGrid from '../../components/MovieGrid/MovieGrid';
-import { searchMovies, getMoviesByGenre, getMoviesByLanguage, getPopularTVShows , getAnimeMovies, getAnimeTVShows } from '../../Services/movieApi.js';
+import { searchMovies, getMoviesByGenre, getMoviesByLanguage, getPopularTVShows , getAnimeMovies, getAnimeTVShows, getDramaShows} from '../../Services/movieApi.js';
 
 function Discover(props) {
   const GENRE_IDS = {
@@ -20,6 +20,9 @@ function Discover(props) {
   Comedy: 35,
   Animation: 16
 };
+const languages = ['ko', 'zh'];
+  const [dramaResults, setDramaResults] = useState([]);
+  const [dramaTotalPages, setDramaTotalPages] = useState(1);
   const [animeResults, setAnimeResults] = useState([]);
   const [animeTotalPages, setAnimeTotalPages] = useState(1);
   const {movies, favorites, onAddToFavorites, onRemoveFromFavorites,watchlist, onAddToWatchlist, onRemoveFromWatchlist} = props;
@@ -117,6 +120,66 @@ useEffect(() => {
 
     loadAnimeResults();
 }, [selectedType]);
+
+useEffect(() => {
+    async function loadDramaResults() {
+        if (selectedType !== 'drama') {
+            setDramaResults([]);
+            setDramaTotalPages(1);
+            return;
+        }
+
+        const languages = ['ko', 'zh', 'ja', 'th'];
+
+        try {
+            const firstPages = await Promise.all(
+                languages.map((language) => getDramaShows(language, 1))
+            );
+
+            let allDramas = firstPages.flatMap((result) => result.movies);
+
+            const languagePages = firstPages.map((result) =>
+                Math.min(result.totalPages, 5)
+            );
+
+            const maxPages = Math.max(...languagePages);
+
+            for (let page = 2; page <= maxPages; page++) {
+                const requests = languages
+                    .map((language, index) => {
+                        if (page <= languagePages[index]) {
+                            return getDramaShows(language, page);
+                        }
+                        return null;
+                    })
+                    .filter(Boolean);
+
+                const results = await Promise.all(requests);
+
+                allDramas = [
+                    ...allDramas,
+                    ...results.flatMap((result) => result.movies)
+                ];
+            }
+
+            // Remove duplicate shows
+            const uniqueDramas = Array.from(
+                new Map(allDramas.map((show) => [show.id, show])).values()
+            );
+
+            setDramaResults(uniqueDramas);
+            setDramaTotalPages(
+                Math.max(1, Math.ceil(uniqueDramas.length / 16))
+            );
+
+        } catch (error) {
+            console.error("Failed to fetch dramas:", error);
+        }
+    }
+
+    loadDramaResults();
+}, [selectedType]);
+
   // const [totalPages, setTotalPages] = useState(1);
   const [searchResults, setSearchResults] = useState([]);
   const [genreResults, setGenreResults] = useState([]);
@@ -189,18 +252,22 @@ useEffect(() => {
   const[selectedRating,setSelectedRating]=useState('Any rating');
   const[sortBy,setSortBy]=useState('default');
   const moviesToFilter = searchText.trim()
-  ? selectedType === 'anime'
-    ? animeResults
-    : searchResults
-  : selectedType === 'tv'
-    ? tvResults
-    : selectedType === 'anime'
-      ? animeResults
-      : languageFromUrl
-        ? languageResults
-        : selectedGenre !== 'All genres'
-          ? genreResults
-          : movies;
+    ? selectedType === 'anime'
+        ? animeResults
+        : selectedType === 'drama'
+            ? dramaResults
+            : searchResults
+    : selectedType === 'tv'
+        ? tvResults
+        : selectedType === 'anime'
+            ? animeResults
+            : selectedType === 'drama'
+                ? dramaResults
+                : languageFromUrl
+                    ? languageResults
+                    : selectedGenre !== 'All genres'
+                        ? genreResults
+                        : movies;
   const filteredMovies = moviesToFilter.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(searchText.toLowerCase());
     const genreMap =
@@ -249,13 +316,17 @@ useEffect(() => {
   const shouldPaginateLocally =
     searchText.trim() ||
     selectedType === 'tv' ||
-    selectedType === 'anime';
+    selectedType === 'anime' ||
+    selectedType === 'drama';
 
 const paginatedMovies = shouldPaginateLocally
     ? sortedMovies.slice(startIndex, startIndex + moviesPerPage)
     : sortedMovies;
   const activeTotalPages =
-    (searchText.trim() || selectedType === 'tv' || selectedType === 'anime')
+    (searchText.trim() ||
+        selectedType === 'tv' ||
+        selectedType === 'anime' ||
+        selectedType === 'drama')
         ? Math.max(1, Math.ceil(filteredMovies.length / moviesPerPage))
         : languageFromUrl
             ? languageTotalPages
@@ -406,7 +477,8 @@ const paginatedMovies = shouldPaginateLocally
               languageFromUrl ||
               selectedGenre !== 'All genres' ||
               selectedType === 'tv' ||
-              selectedType === 'anime'
+              selectedType === 'anime' ||
+              selectedType === 'drama'
           ) && (
             <div className="pagination">
               <button

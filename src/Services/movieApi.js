@@ -216,30 +216,69 @@ export async function searchMovies(searchText,page=1) {
 }
 
 
-export async function getMovieDetails(movieId) {
-    const response = await fetch(`${API_BASE_URL}/movie/${movieId}`);
+export async function getMovieDetails(id, mediaType = "movie") {
+    const endpoint = mediaType === "tv" ? "tv" : "movie";
+
+    const response = await fetch(
+        `${API_BASE_URL}/${endpoint}/${id}`
+    );
+
     if (!response.ok) {
-        throw new Error("Failed to fetch movie details");
+        throw new Error("Failed to fetch details");
     }
+
     const data = await response.json();
+
+    const trailer = data.videos?.results?.find(
+        (video) => video.type === "Trailer" && video.site === "YouTube"
+    );
+
     return {
         id: data.id,
-        title: data.title,
+        title: data.title || data.name,
         description: data.overview,
-        year: data.release_date?.slice(0, 4),
+        year: (data.release_date || data.first_air_date)?.slice(0, 4) || "N/A",
         rating: data.vote_average,
         poster: data.poster_path
             ? `${IMAGE_BASE_URL}${data.poster_path}`
             : null,
         genre: data.genres?.map((genre) => genre.name).join(", ") || "Unknown",
-        trailerUrl: data.videos?.results?.find(
-            (video) => video.type === "Trailer" && video.site === "YouTube"
-        )?.key
-            ? `https://www.youtube.com/embed/${
-                data.videos.results.find(
-                    (video) => video.type === "Trailer" && video.site === "YouTube"
-                ).key
-            }`
+        mediaType,
+        trailerUrl: trailer
+            ? `https://www.youtube.com/embed/${trailer.key}`
             : ""
+    };
+}
+export async function getDramaShows(languageCode, page = 1) {
+    const response = await fetch(
+        `${API_BASE_URL}/drama/${languageCode}?page=${page}`
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch drama shows");
+    }
+
+    const data = await response.json();
+
+    return {
+        movies: data.results.map((show) => ({
+            id: show.id,
+            title: show.name,
+            description: show.overview,
+            year: show.first_air_date
+                ? show.first_air_date.slice(0, 4)
+                : "N/A",
+            rating: show.vote_average,
+            poster: show.poster_path
+                ? `https://image.tmdb.org/t/p/w500${show.poster_path}`
+                : null,
+            backdrop: show.backdrop_path
+                ? `https://image.tmdb.org/t/p/original${show.backdrop_path}`
+                : null,
+            mediaType: "tv",
+            originalLanguage: show.original_language,
+            genreIds: show.genre_ids
+        })),
+        totalPages: data.total_pages
     };
 }

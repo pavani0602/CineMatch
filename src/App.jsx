@@ -128,6 +128,13 @@ function App() {
 
   if (loading) return <p>Loading Movies...</p>;
   if (error) return <p>Error: {error}</p>;
+  const handleSurpriseMe = () => {
+    const randomIndex = Math.floor(Math.random() * movies.length);
+    const randomMovie = movies[randomIndex];
+
+    navigate(`/movie/${randomMovie.id}?type=${randomMovie.mediaType || 'movie'}`);
+  };
+
   // const movies = [
   //   {
   //     id:1, 
@@ -170,6 +177,7 @@ function App() {
   //     trailerUrl: "https://www.youtube.com/embed/TMUX8y8bXWE"
   //   }
   // ];  
+  
   return (
     <>
       
@@ -316,7 +324,7 @@ function App() {
                 <div className="empty-collection">
                   <h2>Your movie journey starts here! 👁</h2>
                   <p>You haven't marked any movies as watched yet. Ready for your next adventure?</p>
-                  <button onClick={() => navigate('/discover')}>
+                  <button onClick={handleSurpriseMe}>
                     Surprise Me!
                   </button>
                 </div>

@@ -209,7 +209,7 @@ function Home(props) {
                 
                 {/* Card 1: Action */}
                 <div className="genre-card" onClick={() => navigate('/discover?genre=action')}>
-                    <img src="/public/action-bg.png" alt="Action" className="genre-card-bg" />
+                    <img src="/action-bg.png" alt="Action" className="genre-card-bg" />
                     <div className="genre-card-overlay"></div>
                     <div className="genre-card-content">
                         <span className="genre-icon">⚔️</span>
@@ -223,7 +223,7 @@ function Home(props) {
 
                 {/* Card 2: Romance */}
                 <div className="genre-card" onClick={() => navigate('/discover?genre=romance')}>
-                    <img src="/public/romance-bg.png" alt="Romance" className="genre-card-bg" />
+                    <img src="/romance-bg.png" alt="Romance" className="genre-card-bg" />
                     <div className="genre-card-overlay"></div>
                     <div className="genre-card-content">
                         <span className="genre-icon">❤️</span>
@@ -237,7 +237,7 @@ function Home(props) {
 
                 {/* Card 3: Thriller */}
                 <div className="genre-card" onClick={() => navigate('/discover?genre=thriller')}>
-                    <img src="/public/thriller-bg.png" alt="Thriller" className="genre-card-bg" />
+                    <img src="/thriller-bg.png" alt="Thriller" className="genre-card-bg" />
                     <div className="genre-card-overlay"></div>
                     <div className="genre-card-content">
                         <span className="genre-icon">👁️</span>
@@ -251,7 +251,7 @@ function Home(props) {
 
                 {/* Card 4: Comedy */}
                 <div className="genre-card" onClick={() => navigate('/discover?genre=comedy')}>
-                    <img src="/public/comedy-bg.png" alt="Comedy" className="genre-card-bg" />
+                    <img src="/comedy-bg.png" alt="Comedy" className="genre-card-bg" />
                     <div className="genre-card-overlay"></div>
                     <div className="genre-card-content">
                         <span className="genre-icon">😀</span>

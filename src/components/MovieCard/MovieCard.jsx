@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import FavoriteButton from '../FavriteButton/FavoriteButton.jsx';
 import WatchlistButton from '../WatchlistButton/WatchlistButton.jsx';
 function MovieCard(props) {
-  const {  movie, onAddToFavorites, onRemoveFromFavorites, isFavorite, isInWatchlist, onAddToWatchlist, onRemoveFromWatchlist } = props;
+  const {  movie, isInMovieRow, onAddToFavorites, onRemoveFromFavorites, isFavorite, isInWatchlist, onAddToWatchlist, onRemoveFromWatchlist } = props;
   const navigate = useNavigate();
 
   return (
-    <article>
+    <article className={isInMovieRow ? "movie-row-card" : ""}>
       <div className="movie-card">
         <div className="movie-poster-container">
           <img

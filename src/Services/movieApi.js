@@ -33,6 +33,7 @@ export async function getTrendingMovies() {
   description: movie.overview,
   year: movie.release_date?.slice(0, 4),
   rating: movie.vote_average,
+  originalLanguage: movie.original_language,
   poster: movie.poster_path
     ? `${IMAGE_BASE_URL}${movie.poster_path}`
     : null,

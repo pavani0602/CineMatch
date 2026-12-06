@@ -1,4 +1,4 @@
-import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
+// import MovieGrid from '../../components/MovieGrid/MovieGrid.jsx';
 import  {useNavigate} from 'react-router-dom';
 import {useState,useEffect} from 'react';
 import { getMoviesByLanguage,getPopularTVShows,getDramaShows} from '../../Services/movieApi.js';

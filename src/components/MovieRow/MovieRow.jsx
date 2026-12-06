@@ -38,6 +38,7 @@ function MovieRow(props) {
                 {movies.map((movie) => (
                     <MovieCard
                         key={movie.id}
+                        isInMovieRow={true}
                         movie={movie}
                         onAddToFavorites={onAddToFavorites}
                         onRemoveFromFavorites={onRemoveFromFavorites}
